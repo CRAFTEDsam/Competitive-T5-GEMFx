@@ -35,7 +35,7 @@ namespace settings
 
 	game::structs::Font_s* get_font(const char* value)
 	{
-		static std::unordered_map<std::string, game::structs::Font_s*> font_names = {
+		const std::unordered_map<std::string, game::structs::Font_s*> font_names = {
 			{ "Debug (Large)",	game::vars::bigDevFont },
 			{ "Debug (Small)",	game::vars::smallDevFont },
 			{ "Console",		game::vars::consoleFont },
