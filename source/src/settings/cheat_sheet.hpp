@@ -18,5 +18,20 @@ namespace cheat_sheet
 		std::vector<table_entry_t> four;
 	};
 
+	struct map_record_t
+	{
+		const char* map;
+		const char* version;
+		const char* predicted;
+		const char* legitimate;
+		const char* notes;
+	};
+
+	struct contributor_group_t
+	{
+		const char* name;
+		std::vector<const char*> items;
+	};
+
 	void draw();
 }

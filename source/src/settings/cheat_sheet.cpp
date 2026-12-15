@@ -251,8 +251,199 @@ namespace cheat_sheet
 		262, 264, 265
 	};
 
+	static const char* const pull_trap_note = "Pulling traps will leak 1 permanent variable.";
+
+	static const std::vector<const char*> global_box_error_factors =
+	{
+		"Box Error is based on the amount of \"variables\" accumulated, however it is only one of many in-game actions that can \"leak\" variables, others are temporary but most permanent. You only get 65535 variables to work with.",
+		"Versions of the game before the Rezzurection DLC have double the box error, due to the hacker device being added in Moon.",
+		"A hit on the box on the latest version of the game is the equivalent of 5 variables. This will be the most common permanent variable leak on most maps.",
+		"Shooting the M16 grenade launcher leaks 1 permanent variable.",
+		"Shooting the M72 Law or China Lake normally leaks 1 permanent variable per shot. Holding down shoot with the M72 Anarchy until the clip runs out only leaks permanent 1 variable per clip.",
+		"1 claymore will take away 2 and a half permanent box hits. Betties will still consume some permanent variables, but it is a significantly lower amount.",
+		"Falling from high distances, such as the top of lighthouse on Call of The Dead or the PHD platform on Ascension, will temporarily increase your variables by 500-600, this can error the game very early.",
+		"Spraying the horde with a bullet weapon will temporarily spike your variables by about 90-100, which can error your game early, due to temporary variable consumption from gaining points.",
+		"Any attraction weapon, such as the Awful Lawton, will temporarily leak about 50-90 variables PER SHOT until the zombies attracted to it die. Using more will leak even more.",
+	};
+
+	static const std::vector<contributor_group_t> map_box_error_factors =
+	{
+		{
+			"Kino",
+			{
+				"The mannequin with blood on it in the dressing room will leak 8-12 permanent variables every time you step near it.",
+			}
+		},
+		{
+			"Call of The Dead",
+			{
+				"Allowing the zombies to take any zipline will spike your variables by a significant amount, causing an early error.",
+				"Allowing the zombies to go into the water will spike your variables by a significant amount, causing an early error.",
+			}
+		},
+		{
+			"Shang",
+			{
+				"Killing the first room monkeys will free up 100 variables per monkey, even more if you use the babygun or konami code to kill them. In Co-Op, if a player stays in MPL or the first room, they will not respawn, this is useful for gaining box hits during a trade.",
+			}
+		},
+		{
+			"Shi No Numa",
+			{
+				"Each flogger activation will leak permanent variables. How much is unknown at this time.",
+				"Each zipline activation when going up to the main hut will leak permanent variables. The exact amount is unclear, it is predicted to be between 1-5.",
+				pull_trap_note,
+			}
+		},
+		{
+			"Der Riese",
+			{
+				pull_trap_note,
+				"Completing the Fly Trap easter egg will free up a small amount of variables. It is currently unknown how much.",
+			}
+		},
+		{
+			"Verruckt",
+			{
+				pull_trap_note,
+			}
+		},
+	};
+
+	static const std::vector<const char*> box_error_misinformation =
+	{
+		"Blinking HUD elements, such as the Waffe icon on Call of The Dead, does NOT leak variables.",
+		"Throwing a Semtex does NOT leak variables.",
+		"Killing zombies with the centrifuge on Ascension does NOT leak variables.",
+	};
+
+	static const std::vector<map_record_t> reset_times =
+	{
+		{ "Kino Der Toten", "Latest", "76:00", "76:01:49", "Games played with novas active will vary by as much as 2 hours." },
+		{ "", "1.0 - 1.1", "around 78:00", "N/A", "" },
+		{ "\"FIVE\"", "Latest", "71:00", "70:57:00", "" },
+		{ "", "1.0 - 1.1", "around 74:00", "N/A", "" },
+		{ "Ascension", "Latest", "70:20", "70:50:58", "" },
+		{ "", "1.2", "Untested", "N/A", "" },
+		{ "Call of The Dead", "Latest", "78:15", "77:33:29", "Finishing the easter egg will add a bunch of entities permanently.\nNo power reduces entities by an amount we haven't measured yet." },
+		{ "", "1.4", "Untested", "N/A", "" },
+		{ "Shang", "Latest", "68:45", "70:12:34", "Sample size for Shang is very small. Optimal reset time may be longer.\nNo power reduces entities by an amount we haven't measured yet." },
+		{ "", "1.6", "Untested", "N/A", "" },
+		{ "Moon", "Latest", "77:00", "77:01:31", "" },
+		{ "", "1.9", "Untested", "N/A", "" },
+		{ "Verruckt", "Latest", "85:00", "84:57:45", "" },
+		{ "", "1.9", "Untested", "N/A", "" },
+		{ "Shi No Numa", "Latest", "around 100:00:00", "98:47:48", "" },
+		{ "", "1.9", "Untested", "N/A", "" },
+		{ "Der Riese", "Latest", "77:40-77:45", "77:26:19", "" },
+		{ "", "1.9", "Untested", "N/A", "" },
+	};
+
+	static const std::vector<map_record_t> box_error_records =
+	{
+		{ "Kino Der Toten", "Latest", "Untested", "2375 (didn't error)", "It is very unlikely you will hit box error on this map." },
+		{ "", "1.0", "Untested", "N/A", "" },
+		{ "\"FIVE\" (No Power)", "Latest", "Untested", "3190 (didn't error)", "" },
+		{ "", "1.0", "Untested", "N/A", "" },
+		{ "Ascension", "Latest", "3600+ w/ HK + M16", "3673 (didn't error)", "" },
+		{ "", "1.2", "Untested", "N/A", "" },
+		{ "Ascension (No Power)", "Latest", "4650-4700", "4699", "" },
+		{ "", "1.2", "9200+", "N/A", "" },
+		{ "Call of The Dead", "Latest", "3600-3700", "3714", "Graphic content set to \"unrestricted\" can lower box error by over 1000 hits.\nKilling zombies in the water is a leak. By how much is unknown at this time.\nPicking up the fuse early on will help prolong the box error, as the crew won't be spamming voicelines, which leaks an unmeasured amount of permanent variables." },
+		{ "", "1.4", "7000+", "N/A", "" },
+		{ "Shangri-La", "Latest", "3000+", "2865 (no power)", "For games that use noob tube spam on instas, expected error should be around 1500 box hits." },
+		{ "", "1.6", "Untested", "N/A", "" },
+		{ "Moon", "Latest", "3000+", "2790 (didn't error)", "Box error is avoidable on this map, as hacking the box will clear any leaked variables from hitting the box." },
+		{ "Nacht Der Untoten", "Latest", "4900", "4909", "" },
+		{ "Verruckt (No Power)", "Latest", "Untested", "N/A", "" },
+		{ "Shi No Numa", "Latest", "Untested", "N/A", "" },
+		{ "Der Riese", "Latest", "2800", "2821", "" },
+	};
+
+	static const std::vector<const char*> reset_factors =
+	{
+		"\"Reset\" is when the map restarts after the entity counter reaches the signed 32 bit integer limit.",
+		"1 entity = 12-15 minutes, it depends on the map's base entities. Each map is different.",
+		"In Co-Op, each player is 1 entity.",
+		"Removing the Quick Revive machine saves 3 entities.",
+		"Playing with Mule Kick disabled removes 3 entities with the power on, 2 entities with the power off.",
+		"Automatic Turrets add 1 entity while active.",
+		"Tiny corpses extends the reset time by a significant amount. Console can not change corpse count for some reason, making PC the most optimal platform.",
+		"Fast restarting/Restart level will carry over all entities accumulated during the previous session.",
+		"Reloading the map from the loading screen, map_restart command or normal map command will reset the entity counter to 0.",
+		"Changing \"Graphic Content\" in the settings to \"Reduced\" will increase reset time.",
+		"\"Debris\" style doors are entities, the number of which depends on how many objects the debris is made up of.",
+		"Pre Patch versions of each map has a longer reset due to Treyarch patching out of bounds exploits with invisible entities.",
+		"COTD/Shang/Moon: Doing the EE song removes 3 entities.",
+		"Shang: Going underground or leaving the maze increases reset time by a significant amount, as the monkeys in the first room despawn.",
+		"SNN: Activating the zipline will add 4 permanent entities upon the first activation.",
+	};
+
 	namespace
 	{
+		void draw_numbered_list(const std::vector<const char*>& items)
+		{
+			const float text_offset = ImGui::CalcTextSize("00. ").x;
+
+			for (std::size_t i = 0; i < items.size(); ++i)
+			{
+				const float start_x = ImGui::GetCursorPosX();
+				ImGui::Text("%zu.", i + 1);
+				ImGui::SameLine();
+				ImGui::SetCursorPosX(start_x + text_offset);
+				ImGui::TextWrapped("%s", items[i]);
+			}
+		}
+
+		void draw_contributor_groups(const std::vector<contributor_group_t>& groups)
+		{
+			for (const auto& group : groups)
+			{
+				if (ImGui::CollapsingHeader(group.name))
+				{
+					draw_numbered_list(group.items);
+				}
+			}
+		}
+
+		void draw_map_record_table(
+			const char* id,
+			const char* predicted_header,
+			const char* legitimate_header,
+			const std::vector<map_record_t>& records)
+		{
+			const char* columns[] = { "Map", "Version", predicted_header, legitimate_header, "Notes" };
+
+			if (!ImGui::BeginTable(id, IM_ARRAYSIZE(columns), ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg))
+			{
+				return;
+			}
+
+			for (int i = 0; i < IM_ARRAYSIZE(columns); ++i)
+			{
+				const bool is_notes = i == IM_ARRAYSIZE(columns) - 1;
+				ImGui::TableSetupColumn(columns[i], is_notes ? ImGuiTableColumnFlags_WidthStretch : ImGuiTableColumnFlags_WidthFixed);
+			}
+
+			ImGui::TableHeadersRow();
+
+			for (const auto& row : records)
+			{
+				ImGui::TableNextRow();
+
+				for (const char* cell : { row.map, row.version, row.predicted, row.legitimate })
+				{
+					ImGui::TableNextColumn();
+					ImGui::TextUnformatted(cell);
+				}
+
+				ImGui::TableNextColumn();
+				ImGui::TextWrapped("%s", row.notes);
+			}
+
+			ImGui::EndTable();
+		}
+
 		float calc_table_height(int rows, int max_rows)
 		{
 			auto& style = ImGui::GetStyle();
@@ -580,6 +771,24 @@ namespace cheat_sheet
 
 				ImGui::EndTable();
 			}
+
+			ImGui::SeparatorText("Map Reset Times");
+			draw_map_record_table("reset_times_table", "Predicted Time", "Longest Legitimate Time", reset_times);
+
+			ImGui::SeparatorText("Reset Factors");
+			draw_numbered_list(reset_factors);
+
+			ImGui::SeparatorText("Box Error");
+			draw_map_record_table("box_error_table", "Predicted Amount", "Most Legitimate Amount", box_error_records);
+
+			ImGui::SeparatorText("Global Box Error Factors");
+			draw_numbered_list(global_box_error_factors);
+
+			ImGui::SeparatorText("Map Specific Box Error Factors");
+			draw_contributor_groups(map_box_error_factors);
+
+			ImGui::SeparatorText("Common Box Error Misinformation");
+			draw_numbered_list(box_error_misinformation);
 
 			ImGui::EndTabItem();
 		}
