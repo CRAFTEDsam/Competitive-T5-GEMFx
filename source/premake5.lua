@@ -226,6 +226,10 @@ project "plugin"
 
     prebuildcommands { "pushd %{_MAIN_SCRIPT_DIR}", "premake5 generate-buildinfo", "popd" }
 
+    postbuildcommands {
+        'cmd /C move /Y "%{cfg.buildtarget.directory}/ct5.dll" "%LOCALAPPDATA%\\Plutonium-oldstable\\plugins"'
+    }
+
     dependencies.imports()
 
 group "Dependencies"
