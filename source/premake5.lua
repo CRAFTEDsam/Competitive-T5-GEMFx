@@ -209,7 +209,7 @@ project "plugin"
         linkoptions {
             "/LTCG",
             "/DYNAMICBASE:NO",
-            "/BASE:0x7FF00000",
+            "/BASE:0x7FE00000",
             "/FIXED",
             "/Brepro",
             "/INCREMENTAL:NO",
