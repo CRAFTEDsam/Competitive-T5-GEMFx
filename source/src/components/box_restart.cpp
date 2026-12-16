@@ -32,7 +32,6 @@ namespace components::box_restart
 				{"dressing_chest", "Dressing Room", "pl_boxKinoDressing"},
 				{"stage_chest", "Stage", "pl_boxKinoStage"},
 				{"theater_chest", "Theater", "pl_boxKinoTheater"},
-				{"foyer_chest", "Spawn Room", "pl_boxKinoSpawn"},
 			}},
 			{"zombie_pentagon", "Five", {
 				{"start_chest", "Morgue", "pl_boxFiveMorgue"},
@@ -43,7 +42,6 @@ namespace components::box_restart
 				{"residence_chest", "Lighthouse Station Roof", "pl_boxCotdRoof"},
 				{"shiphouse_chest", "Ship Sun Deck", "pl_boxCotdDeck"},
 				{"start_chest", "Mule Kick", "pl_boxCotdMule"},
-				{"beach_chest", "Beach (Spawn)", "pl_boxCotdBeach"},
 				{"lagoon_chest", "Boathouse", "pl_boxCotdBoathouse"},
 				{"lighthouse_chest", "Lighthouse Level 4", "pl_boxCotdLighthouse"},
 			}},
@@ -51,13 +49,11 @@ namespace components::box_restart
 				{"caves1_chest", "Waterslide Exit", "pl_boxShangSlide"},
 				{"bridge_chest", "Waterfall", "pl_boxShangWaterfall"},
 				{"power_chest", "Water Wheels", "pl_boxShangPower"},
-				{"blender_chest", "Spawn", "pl_boxShangSpawn"},
 			}},
 			{"zombie_moon", "Moon", {
 				{"start_chest", "Power", "pl_boxMoonPower"},
 				{"forest_chest", "Biodome", "pl_boxMoonDome"},
 				{"tower_east_chest", "Teleporter Area", "pl_boxMoonTeleporter"},
-				{"bridge_chest", "Moon Spawn", "pl_boxMoonSpawn"},
 			}},
 		};
 
