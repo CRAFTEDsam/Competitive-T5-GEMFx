@@ -16,7 +16,8 @@ enum class setting_priority
 	game_ui,
 	game_timer,
 	round_timer,
-	trap_timers
+	trap_timers,
+	box_restart
 };
 
 struct component_interface

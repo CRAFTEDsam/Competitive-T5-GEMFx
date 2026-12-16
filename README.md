@@ -113,3 +113,6 @@ Name 1
 Name 2
 Name 3
 ```
+
+### First Box
+This feature, which is turned off by default, allows you to have the plugin automatically execute `fast_restart` until the first box location is at the one you want.

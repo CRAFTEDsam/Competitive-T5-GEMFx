@@ -1,6 +1,7 @@
 #include <std_include.hpp>
 
 #include "callbacks.hpp"
+#include "box_restart.hpp"
 #include "dvars.hpp"
 
 namespace components::trackers
@@ -63,6 +64,10 @@ namespace components::trackers
 
 		void draw_trackers(float& y)
 		{
+			if (const int count = box_restart::displayed_restarts())
+			{
+				y += game::drawing::debug_line(std::format("box restarts: {}", count), y);
+			}
 			const auto show_labels = game::get_dvar_bool("cg_drawFPSLabels");
 
 		#ifdef ILLEGAL_TRACKERS
