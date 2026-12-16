@@ -92,10 +92,12 @@ The following colors can be changed in the **Game UI** section:
 ### Timers
 All timers in the plugin are highly customizable, and are inside of the game as well.
 
-- Game Timer (still hooked to entities, in the future will be changed to when the player can move).
+- Game Timer (Level Time or Player Control).
 - Round Timer, will pause at the end of rounds.
 - Pack a Punch timer (COTD only, displays how long the machine has left on the map for).
 - Trap Timers that displays all traps that have been hit.
+
+For off-host Game, Round, and Trap timers, install this version on the host and each player who wants timers. Enable the desired timers locally. The host can keep their HUD hidden. Clients update between host snapshots, so displayed times can lag by network latency. The synchronized display expires after three seconds without an update.
 
 ### Astronaut Name
 You can change the astronaut's name on Moon to any list of names that you want:

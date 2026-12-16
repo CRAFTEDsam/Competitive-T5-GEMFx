@@ -157,21 +157,21 @@ namespace components::trap_timers
 			const auto shadow = draw_shadow->get();
 			const auto show_ms = draw_millis->get();
 
-			for (const auto& t : active_trap_timers)
+			const auto draw_one = [&](timing remaining, timing cooldown)
 			{
+				if (remaining <= 0ms) return;
 				const auto c = timers_color->get();
 				float color[4] = { c.r, c.g, c.b, c.a };
-				const auto remaining = t.timer.remaining();
 
 				// change when the traps are recharging
-				if (remaining <= t.cooldown_time)
+				if (remaining <= cooldown)
 				{
 					const auto cdc = cooldown_color->get();
 					float final_cdc[4] = { cdc.r, cdc.g, cdc.b, cdc.a };
 					std::memcpy(color, final_cdc, sizeof(color));
 				}
 
-				const auto time_str = t.timer.format(remaining, show_ms);
+				const auto time_str = utils::timer::Timer::format(remaining, show_ms);
 				const auto* time = time_str.c_str();
 
 				const auto time_len = std::strlen(time);
@@ -192,8 +192,37 @@ namespace components::trap_timers
 
 				const auto spacing = timer_spacing->get();
 				y += (time_height + spacing) * scale;
+			};
+
+			if (const auto* remote = timer_sync::remote())
+			{
+				for (const auto& t : remote->traps)
+				{
+					draw_one(t.remaining, t.cooldown);
+				}
+				return;
+			}
+			for (const auto& t : active_trap_timers)
+			{
+				draw_one(t.timer.remaining(), t.cooldown_time);
 			}
 		}
+	}
+
+	size_t active_count()
+	{
+		return active_trap_timers.size();
+	}
+
+	std::vector<timer_sync::trap> snapshot()
+	{
+		std::vector<timer_sync::trap> result;
+		for (const auto& t : active_trap_timers)
+		{
+			if (result.size() == timer_sync::max_traps) break;
+			result.push_back({t.timer.remaining(), t.cooldown_time});
+		}
+		return result;
 	}
 
 	class component final : public component_interface

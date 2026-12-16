@@ -2,6 +2,7 @@
 
 #include "callbacks.hpp"
 #include "round_timer.hpp"
+#include "timer_sync.hpp"
 
 #include <utils/timer.hpp>
 
@@ -73,8 +74,8 @@ namespace components::round_timer
 				return;
 			}
 
-			// don't draw for non-host players
-			if (game::is_non_host())
+			const auto* remote = timer_sync::remote();
+			if (game::is_non_host() && !remote)
 			{
 				return;
 			}
@@ -108,7 +109,7 @@ namespace components::round_timer
 			}
 
 			// format the time
-			const auto time_text = timer.format(round_time, draw_ms);
+			const auto time_text = timer.format(elapsed(), draw_ms);
 
 			// calculate the width
 			const auto len = std::strlen(time_text.c_str());
@@ -131,9 +132,15 @@ namespace components::round_timer
 		}
 	}
 
+	bool active()
+	{
+		return round_active;
+	}
+
 	std::chrono::milliseconds elapsed()
 	{
-		return round_time;
+		const auto* remote = timer_sync::remote();
+		return remote ? remote->round : round_time;
 	}
 
 	class component final : public component_interface

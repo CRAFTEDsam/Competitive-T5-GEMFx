@@ -3,8 +3,45 @@
 #include "game_timer.hpp"
 #include "callbacks.hpp"
 #include "rounds.hpp"
+#include "round_timer.hpp"
+#include "trap_timers.hpp"
 
 #include <utils/timer.hpp>
+
+namespace components::timer_sync
+{
+	static const game::structs::dvar_s* channel;
+	static receiver client;
+	static clock::time_point next_send;
+	static bool dirty = true;
+
+	const snapshot* remote()
+	{
+		return client.current();
+	}
+
+	static void reset()
+	{
+		client = {};
+		dirty = true;
+		if (channel && *channel->current.string)
+		{
+			game::funcs::Dvar_SetString(channel, "");
+		}
+	}
+
+	static void receive(clock::time_point now)
+	{
+		// Consume each update once. A disconnected or older host must not
+		// leave a locally ticking clock behind.
+		if (*channel->current.string)
+		{
+			client.accept(channel->current.string, now);
+			game::funcs::Dvar_SetString(channel, "");
+		}
+		client.tick(now);
+	}
+}
 
 namespace components::game_timer
 {
@@ -21,6 +58,7 @@ namespace components::game_timer
 
 	static utils::timer::Timer level_timer;
 	static utils::timer::Timer control_timer;
+	static bool controlled = false;
 	static std::vector<round_time_t> times{};
 	bool initialized = false;
 
@@ -58,23 +96,60 @@ namespace components::game_timer
 			}
 		}
 
-		void watch_for_pauses()
+		void update_timers()
 		{
-			auto coop = game::is_coop();
-			auto game_paused = game::is_paused();
-
-			// don't pause timer in coop
-			if (!coop)
+			if (!timer_sync::channel) return;
+			if (!game::is_ingame())
 			{
-				if (game_paused)
-				{
-					control_timer.pause();
-				}
-				else
-				{
-					control_timer.resume();
-				}
+				timer_sync::reset();
+				return;
 			}
+
+			const auto now = timer_sync::clock::now();
+			if (game::is_non_host())
+			{
+				timer_sync::receive(now);
+				return;
+			}
+			if (timer_sync::remote()) timer_sync::reset();
+			if (!game::is_coop() && game::is_paused())
+			{
+				control_timer.pause();
+			}
+			else
+			{
+				control_timer.resume();
+			}
+
+			// Host timing must run even when the host hides both HUDs.
+			const auto level = 50ms * *game::vars::eventTime;
+			level_timer.set_elapsed(level);
+			level_timer.stop();
+			const auto control = control_timer.elapsed();
+			if (!game::is_coop_and_hosting() || !game::get_dvar_bool("sv_running")
+				|| game::get_game_type() != game::GAMETYPE_ZM)
+			{
+				return;
+			}
+
+			static size_t last_count = 0;
+			static bool last_active = false;
+			const auto count = trap_timers::active_count();
+			const bool active = round_timer::active();
+			if (!timer_sync::dirty && now < timer_sync::next_send
+				&& active == last_active && count == last_count)
+			{
+				return;
+			}
+			last_count = count;
+			last_active = active;
+			timer_sync::dirty = false;
+			timer_sync::next_send = now + 1s;
+			const timer_sync::snapshot state{level, control, round_timer::elapsed(),
+				controlled, active, trap_timers::snapshot()};
+			// T5 setclientdvar command. Periodic snapshots also cover late joins.
+			const auto command = std::format("v pl_ct5Timers1 \"{}\"", state.encode());
+			game::funcs::SV_GameSendServerCommand(-1, 0, command.c_str());
 		}
 
 		void draw_game_timer()
@@ -84,8 +159,8 @@ namespace components::game_timer
 				return;
 			}
 
-			// don't draw for non-host players
-			if (game::is_non_host())
+			const auto* remote = timer_sync::remote();
+			if (game::is_non_host() && !remote)
 			{
 				return;
 			}
@@ -121,18 +196,11 @@ namespace components::game_timer
 				return;
 			}
 
-			// set the level timer time
-			const int level_time = *game::vars::eventTime;
-			const auto time = static_cast<int64_t>(level_time) * 500000LL;
-			const auto total_ms = time / 10000;
-			const auto elapsed = static_cast<std::chrono::milliseconds>(total_ms);
-			level_timer.set_elapsed(elapsed);
-
-			// also tick the control timer
-			control_timer.elapsed();
-
 			const auto& timer_to_use = get_timer();
-			const auto game_time = timer_to_use.format(timer_to_use.elapsed(), draw_ms);
+			const auto elapsed = remote
+				? (&timer_to_use == &level_timer ? remote->level : remote->control)
+				: timer_to_use.elapsed();
+			const auto game_time = timer_to_use.format(elapsed, draw_ms);
 			const auto len = std::strlen(game_time.c_str());
 			const auto non_ms_width = static_cast<float>(game::funcs::R_TextWidth(game_time.c_str(), len, font));
 			const auto total_width = non_ms_width * scale;
@@ -164,16 +232,27 @@ namespace components::game_timer
 		void on_startup() override
 		{
 			callbacks::on_draw(draw_game_timer);
-			callbacks::on_frame(watch_for_pauses);
+			timer_sync::channel = game::funcs::Dvar_RegisterString("pl_ct5Timers1", "",
+				game::structs::DVAR_NOFLAG, "Co-op timer snapshot");
+			callbacks::on_frame(update_timers);
 
 			callbacks::on_gsc_notify("fade_in_complete", []
 			{
-				control_timer.start();
+				if (!controlled && !game::is_non_host())
+				{
+					controlled = true;
+					control_timer.start();
+					timer_sync::dirty = true;
+				}
 			});
 		}
 
 		void on_game_init() override
 		{
+			timer_sync::reset();
+			controlled = false;
+			level_timer.stop();
+			level_timer.reset();
 			times.clear();
 			control_timer.stop();
 			control_timer.reset();
@@ -181,9 +260,7 @@ namespace components::game_timer
 
 		void on_game_shutdown() override
 		{
-			times.clear();
-			control_timer.stop();
-			control_timer.reset();
+			on_game_init();
 		}
 
 		void on_round_switch() override
@@ -221,7 +298,7 @@ namespace components::game_timer
 			// disclaimer
 			{
 				static auto* info = new settings::Text(
-					"Disclaimer: This will not work for offhost players."
+					"Off-host timers require the updated plugin on the host and client."
 					"\nOn coop games, you may have to fast restart in order for it to be accurate.",
 					{
 						1.0f,

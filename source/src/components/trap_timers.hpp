@@ -1,10 +1,13 @@
 #pragma once
 
 #include <utils/timer.hpp>
+#include "timer_sync.hpp"
 
 namespace components::trap_timers
 {
 	using timing = std::chrono::milliseconds;
+	std::vector<timer_sync::trap> snapshot();
+	size_t active_count();
 
 	struct map_timings_t
 	{
