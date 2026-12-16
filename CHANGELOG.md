@@ -2,6 +2,11 @@
 - Initially, this was a mod for Steam. When Plutonium released their T5 refactor, it was converted to support their platform as they have a much more stable infastructure for modifying the game.
 - Prior to becoming a Plutonium plugin, versioning was a bit inconsistent. Changes were also heavily undocumented, so a change or two might be missing.
 
+## r770 - December 16th, 2026
+- Enabled box restarting in Co-Op.
+- Removed spawn locations from box restart component.
+- Switched strategy for getting fonts.
+
 ## r766 - December 15th, 2026
 - Fixed off-host timers not syncing correctly.
 - Fixed plugin fonts disappearing after a pause_hard.
