@@ -190,9 +190,6 @@ namespace components::game_timer
 			auto* font = settings::get_font(timer_font->get());
 			if (!font)
 			{
-			#ifdef STAGING_BUILD
-				LOG_ERROR("Game timer font was nullptr. ({})", timer_font->get());
-			#endif
 				return;
 			}
 
