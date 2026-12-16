@@ -1,6 +1,7 @@
 #include <std_include.hpp>
 
 #include "settings/overlay/handler.hpp"
+#include "settings/overlay/style.hpp"
 #include "settings/cheat_sheet.hpp"
 #include "callbacks.hpp"
 #include "rounds.hpp"
@@ -103,12 +104,13 @@ namespace components::overlay
 
 		void draw_header()
 		{
+			using ::overlay::style::scaled;
 			if (ImGui::BeginTable("##Header", 2, ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_NoSavedSettings))
 			{
 				// far left
 				ImGui::TableNextColumn();
 				{
-					if (ImGui::Button("Open Gitlab Page", ImVec2(175.0f, 30.0f)))
+					if (ImGui::Button("Open Gitlab Page", ImVec2(scaled(175), scaled(30))))
 					{
 						auto* ctx = ImGui::GetCurrentContext();
 						ImGui::GetPlatformIO().Platform_OpenInShellFn(ctx, REPOSITORY_URL);
@@ -118,7 +120,7 @@ namespace components::overlay
 					if (current_category)
 					{
 						ImGui::SameLine();
-						if (ImGui::Button("Reset Tab Settings", ImVec2(175.0f, 30.0f)))
+						if (ImGui::Button("Reset Tab Settings", ImVec2(scaled(175), scaled(30))))
 						{
 							ImGui::OpenPopup("Confirm Reset");
 						}
@@ -129,7 +131,7 @@ namespace components::overlay
 							ImGui::TextWrapped("Reset all settings in \"%s\"?", name.c_str());
 							ImGui::Separator();
 
-							if (ImGui::Button("Yes", ImVec2(120, 0)))
+							if (ImGui::Button("Yes", ImVec2(scaled(120), 0)))
 							{
 								for (const auto& setting : current_category->get_settings())
 								{
@@ -148,7 +150,7 @@ namespace components::overlay
 
 							ImGui::SameLine();
 
-							if (ImGui::Button("Cancel", ImVec2(120, 0)))
+							if (ImGui::Button("Cancel", ImVec2(scaled(120), 0)))
 							{
 								ImGui::CloseCurrentPopup();
 							}
@@ -163,7 +165,7 @@ namespace components::overlay
 				{
 					ImGui::TableNextColumn();
 					{
-						const auto right_width = 250.0f;
+						const auto right_width = scaled(250);
 						const auto avail = ImGui::GetContentRegionAvail().x;
 						if (avail > right_width)
 						{
@@ -182,8 +184,8 @@ namespace components::overlay
 
 	void draw()
 	{
-		const auto window_width = game::vars::vidConfig->displayWidth;
-		const auto window_height = game::vars::vidConfig->displayHeight;
+		const auto window_width = ImGui::GetIO().DisplaySize.x;
+		const auto window_height = ImGui::GetIO().DisplaySize.y;
 
 		// calculate size relative to the window
 		constexpr auto size = 0.75f;
@@ -205,9 +207,6 @@ namespace components::overlay
 			ImGui::SetNextWindowPos(center_pos, ImGuiCond_Always);
 			set_overlay_pos = true;
 		}
-
-		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(10.0f, 8.0f));
-		ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(10.0f, 8.0f));
 
 		// title bar
 		constexpr ImGuiWindowFlags window_flags = ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse;
@@ -303,7 +302,6 @@ namespace components::overlay
 		}
 
 		ImGui::End();
-		ImGui::PopStyleVar(2);
 	}
 
 	class component final : public component_interface

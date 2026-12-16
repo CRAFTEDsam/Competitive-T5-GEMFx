@@ -1,5 +1,6 @@
 #include <std_include.hpp>
 
+#include "settings/overlay/style.hpp"
 #include "cheat_sheet.hpp"
 
 #include "components/rounds.hpp"
@@ -475,7 +476,7 @@ namespace cheat_sheet
 				| ImGuiTableFlags_ScrollY;
 
 			const float table_height = calc_table_height(data.size(), max_rows);
-			const auto table_size = ImVec2(width, table_height);
+			const auto table_size = ImVec2(::overlay::style::scaled(width), table_height);
 
 			ImGui::BeginGroup();
 
@@ -521,7 +522,7 @@ namespace cheat_sheet
 	{
 		if (ImGui::BeginTabItem("Cheat Sheet"))
 		{
-			overlay::current_category = nullptr;
+			components::overlay::current_category = nullptr;
 			const auto& special_rounds = rounds::special_rounds;
 
 		#ifdef STAGING_BUILD

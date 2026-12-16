@@ -7,6 +7,9 @@ namespace overlay::style
 {
 	namespace
 	{
+		constexpr float base_font_size = 20.0f;
+		float current_scale = 1.0f;
+
 		void configure_io(ImGuiIO& io)
 		{
 			io.IniFilename = nullptr;
@@ -18,7 +21,7 @@ namespace overlay::style
 			io.Fonts->Clear();
 			io.Fonts->AddFontFromMemoryCompressedBase85TTF(
 				roboto_medium_compressed_data_base85,
-				20.0f
+				scaled(base_font_size)
 			);
 		}
 
@@ -96,24 +99,40 @@ namespace overlay::style
 			style.TabRounding = rounding;
 			style.ScrollbarRounding = rounding;
 		}
-
-		void apply_scaling(ImGuiStyle& style)
-		{
-			const auto cursor_scale = style.MouseCursorScale;
-			style.ScaleAllSizes(1.75f);
-			style.MouseCursorScale = cursor_scale; // reset it back, cursor is affected by ScaleAllSizes
-		}
 	}
 
-	void apply()
+	float scaled(float pixels)
 	{
-		ImGuiIO& io = ImGui::GetIO();
-		ImGuiStyle& style = ImGui::GetStyle();
+		return pixels * current_scale;
+	}
 
+	void apply(float scale)
+	{
+		current_scale = scale;
+		auto& io = ImGui::GetIO();
 		configure_io(io);
 		load_fonts(io);
+
+		// Scale from the original metrics to avoid rounding drift on resize.
+		auto& style = ImGui::GetStyle();
+		style = ImGuiStyle{};
 		apply_colors(style);
 		apply_rounding(style);
-		apply_scaling(style);
+		style.ScaleAllSizes(1.75f * scale);
+		style.MouseCursorScale = scale;
+		style.WindowPadding = style.ItemSpacing = ImVec2(scaled(10), scaled(8));
+	}
+
+	void update_scale()
+	{
+		const auto display = ImGui::GetIO().DisplaySize;
+		// Keep the 1080p layout on smaller windows and limit ultrawide scaling by height.
+		const auto ratio = std::max(1.0f, std::min(display.x / 1920.0f, display.y / 1080.0f));
+		const auto scale = std::round(ratio * base_font_size) / base_font_size;
+		if (scale != current_scale)
+		{
+			ImGui_ImplDX9_InvalidateDeviceObjects();
+			apply(scale);
+		}
 	}
 }

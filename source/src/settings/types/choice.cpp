@@ -1,5 +1,6 @@
 #include <std_include.hpp>
 
+#include "settings/overlay/style.hpp"
 #include "choice.hpp"
 
 namespace settings
@@ -46,7 +47,7 @@ namespace settings
 		const auto& name = this->get_name();
 
 		ImGui::Text(name.c_str());
-		ImGui::PushItemWidth(this->width_);
+		ImGui::PushItemWidth(::overlay::style::scaled(this->width_));
 
 		// get the current value index
 		const auto* current = this->get();

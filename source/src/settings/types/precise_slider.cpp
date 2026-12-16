@@ -1,5 +1,6 @@
 #include <std_include.hpp>
 
+#include "settings/overlay/style.hpp"
 #include "precise_slider.hpp"
 
 namespace settings
@@ -26,7 +27,7 @@ namespace settings
 		const auto max = dvar->limits.value.max;
 
 		ImGui::Text(name.c_str());
-		ImGui::PushItemWidth(COMPONENT_WIDTH);
+		ImGui::PushItemWidth(::overlay::style::scaled(COMPONENT_WIDTH));
 
 		// slider input
 		const auto slider_id = "##_" + this->get_id() + "_slider";
@@ -35,7 +36,7 @@ namespace settings
 
 		// manual input to the right of the slider
 		ImGui::SameLine();
-		ImGui::PushItemWidth(COMPONENT_WIDTH);
+		ImGui::PushItemWidth(::overlay::style::scaled(COMPONENT_WIDTH));
 
 		const auto input_id = "##_" + this->get_id() + "_input";
 		changed |= ImGui::InputFloat(input_id.c_str(), &value, this->step_, this->step_fast_, "%.2f");

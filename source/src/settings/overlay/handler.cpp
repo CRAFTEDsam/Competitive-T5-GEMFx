@@ -166,8 +166,20 @@ namespace overlay::handler
 		ImGuiIO& io = ImGui::GetIO();
 		io.MouseDrawCursor = components::overlay::open;
 
-		ImGui_ImplDX9_NewFrame();
+		const auto previous_size = io.DisplaySize;
 		ImGui_ImplWin32_NewFrame();
+		if (io.DisplaySize.x <= 0 || io.DisplaySize.y <= 0)
+		{
+			return;
+		}
+
+		if (previous_size.x != io.DisplaySize.x || previous_size.y != io.DisplaySize.y)
+		{
+			components::overlay::set_overlay_pos = false;
+			style::update_scale();
+		}
+
+		ImGui_ImplDX9_NewFrame();
 		ImGui::NewFrame();
 
 		components::overlay::draw();
