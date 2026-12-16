@@ -90,7 +90,7 @@ namespace components::box_restart
 		{
 			loading = false;
 			const auto* previous = std::exchange(retry, nullptr);
-			if (!game::get_dvar_bool("pl_boxRestart") || game::is_coop() || game::is_coop_and_hosting())
+			if (!game::get_dvar_bool("pl_boxRestart"))
 			{
 				return;
 			}
@@ -138,7 +138,7 @@ namespace components::box_restart
 
 			const auto now = clock::now();
 			if (now >= deadline || !game::get_dvar_bool("pl_boxRestart") ||
-				game::is_coop() || game::is_coop_and_hosting() || game::get_map_name() != pending->name)
+				game::get_map_name() != pending->name)
 			{
 				if (now >= deadline)
 				{
