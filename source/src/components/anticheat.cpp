@@ -3,7 +3,7 @@
 #include "rounds.hpp"
 #include "callbacks.hpp"
 
-#include "settings/cheat_sheet.hpp"
+#include "overlay/cheat_sheet.hpp"
 
 namespace components::anticheat
 {

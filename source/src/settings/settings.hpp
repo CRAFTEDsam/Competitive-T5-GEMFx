@@ -120,11 +120,11 @@ namespace settings
 	std::vector<Category*> get_categories();
 }
 
-#include "settings/types/toggle.hpp"
-#include "settings/types/choice.hpp"
-#include "settings/types/slider.hpp"
-#include "settings/types/precise_slider.hpp"
-#include "settings/types/color.hpp"
-#include "settings/types/separator.hpp"
-#include "settings/types/button.hpp"
-#include "settings/types/text.hpp"
+#include "toggle.hpp"
+#include "choice.hpp"
+#include "slider.hpp"
+#include "precise_slider.hpp"
+#include "color.hpp"
+#include "separator.hpp"
+#include "button.hpp"
+#include "text.hpp"

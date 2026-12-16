@@ -1,6 +1,6 @@
 #include <std_include.hpp>
 
-#include "settings/overlay/style.hpp"
+#include "overlay/style.hpp"
 #include "precise_slider.hpp"
 
 namespace settings

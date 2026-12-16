@@ -1,8 +1,8 @@
 #include <std_include.hpp>
 
-#include "settings/overlay/handler.hpp"
-#include "settings/overlay/style.hpp"
-#include "settings/cheat_sheet.hpp"
+#include "overlay/handler.hpp"
+#include "overlay/style.hpp"
+#include "overlay/cheat_sheet.hpp"
 #include "callbacks.hpp"
 #include "rounds.hpp"
 #include "overlay.hpp"
