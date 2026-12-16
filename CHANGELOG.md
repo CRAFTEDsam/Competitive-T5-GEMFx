@@ -2,17 +2,6 @@
 - Initially, this was a mod for Steam. When Plutonium released their T5 refactor, it was converted to support their platform as they have a much more stable infastructure for modifying the game.
 - Prior to becoming a Plutonium plugin, versioning was a bit inconsistent. Changes were also heavily undocumented, so a change or two might be missing.
 
-## r763 - December 15th, 2026
-Merry Christmas! :3
-
-- Fixed off-host timers not syncing correctly.
-- Fixed plugin fonts disappearing after a pause_hard.
-- Overlay will now scale with the screen size.
-- Imported "box error and resets" spreadsheet information to the Cheat Sheet.
-- Added SPH display at the end of the round, as well as to the Cheat Sheet.
-- Added preview for trap timers so that it is easier to set up.
-- Added "first box", read the README for more information.
-
 ## r745 - October 25th, 2026
 - Added "Refresh Fonts" button to the Game UI tab, this serves as a possible way to fix timers/trackers from disappearing after using the `pause_hard` command. If this proves to be effective, a more proper fix will be implemented.
 - Added a warning in the demos menu about disabling the `fx_enable` dvar to prevent a vanilla crash when viewing them.
