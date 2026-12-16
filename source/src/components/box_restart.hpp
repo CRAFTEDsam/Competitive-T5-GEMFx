@@ -31,7 +31,7 @@ namespace components::box_restart
 	// init_starting_chest_location hides every other lid with hide() (EF_NODRAW).
 	// The lid's animation and the interaction state are irrelevant.
 	inline std::string_view opening_location(std::span<const entity> entities,
-		std::string_view (*resolve)(std::uint16_t))
+		std::string_view (*resolve)(std::uint16_t), bool coop)
 	{
 		std::string_view result;
 		int triggers = 0;
@@ -41,9 +41,13 @@ namespace components::box_restart
 			{
 				continue;
 			}
-			if (trigger.client && trigger.number != 0)
+			if (trigger.client)
 			{
-				return {};
+				if (!coop && trigger.number != 0)
+				{
+					return {};
+				}
+				continue;
 			}
 			if (!trigger.target_name || resolve(trigger.target_name) != "treasure_chest_use")
 			{
@@ -59,7 +63,7 @@ namespace components::box_restart
 			const entity* lid = nullptr;
 			for (const auto& candidate : entities)
 			{
-				if (candidate.in_use && candidate.target_name == trigger.target)
+				if (candidate.in_use && !candidate.client && candidate.target_name == trigger.target)
 				{
 					if (lid)
 					{

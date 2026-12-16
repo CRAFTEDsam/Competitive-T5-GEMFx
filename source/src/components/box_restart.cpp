@@ -20,6 +20,32 @@ namespace components::box_restart
 			const char* name;
 			const char* title;
 			std::vector<location> locations;
+
+			// Preserve existing configs. Ambiguous old checkbox selections mean Any.
+			const location* selected() const
+			{
+				const location* result = nullptr;
+				for (const auto& loc : locations)
+				{
+					if (game::get_dvar_bool(loc.dvar))
+					{
+						if (result)
+						{
+							return nullptr;
+						}
+						result = &loc;
+					}
+				}
+				return result;
+			}
+
+			void select(const location* choice) const
+			{
+				for (const auto& loc : locations)
+				{
+					game::funcs::Dvar_SetBoolByName(loc.dvar, &loc == choice);
+				}
+			}
 		};
 
 		const map_config maps[] = {
@@ -57,6 +83,69 @@ namespace components::box_restart
 			}},
 		};
 
+		class map_choices final : public settings::Setting
+		{
+		public:
+			map_choices() : Setting("Starting locations", "", nullptr)
+			{
+				has_dvar_ = false;
+			}
+
+			void reset() override
+			{
+				for (const auto& map : maps)
+				{
+					map.select(nullptr);
+				}
+			}
+
+			void draw_ui_component() override
+			{
+				const auto flags = ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_NoSavedSettings;
+				if (!ImGui::BeginTable("##BoxLocations", std::size(maps), flags))
+				{
+					return;
+				}
+				// Keep the combo frame padding out of the labels' shared baseline.
+				ImGui::TableNextRow();
+				for (const auto& map : maps)
+				{
+					ImGui::TableNextColumn();
+					ImGui::TextUnformatted(map.title);
+				}
+				ImGui::TableNextRow();
+				for (const auto& map : maps)
+				{
+					ImGui::TableNextColumn();
+					ImGui::PushID(map.name);
+					const auto* selected = map.selected();
+					const char* preview = selected ? selected->label : "Any";
+					ImGui::SetNextItemWidth(-FLT_MIN);
+					if (ImGui::BeginCombo("##Location", preview, ImGuiComboFlags_HeightLarge))
+					{
+						if (ImGui::Selectable("Any", !selected))
+						{
+							map.select(nullptr);
+						}
+						for (const auto& loc : map.locations)
+						{
+							if (ImGui::Selectable(loc.label, selected == &loc))
+							{
+								map.select(&loc);
+							}
+						}
+						ImGui::EndCombo();
+					}
+					else if (ImGui::IsItemHovered())
+					{
+						ImGui::SetTooltip("%s - %s", map.title, preview);
+					}
+					ImGui::PopID();
+				}
+				ImGui::EndTable();
+			}
+		};
+
 		std::string_view server_string(std::uint16_t id)
 		{
 			const auto* value = game::funcs::SL_ConvertToString(id, game::structs::SCRIPTINSTANCE_SERVER);
@@ -76,6 +165,7 @@ namespace components::box_restart
 	{
 		using clock = std::chrono::steady_clock;
 		bool loading = false;
+		bool coop = false;
 		const map_config* pending = nullptr;
 		const map_config* retry = nullptr;
 		const location* initial = nullptr;
@@ -86,14 +176,16 @@ namespace components::box_restart
 		int attempts = 0;
 		int sends = 0;
 
+		bool enabled_for_session() const
+		{
+			return game::is_coop() == coop && (!coop || game::is_coop_and_hosting())
+				&& game::get_dvar_bool("pl_boxRestart");
+		}
+
 		void begin_check()
 		{
 			loading = false;
 			const auto* previous = std::exchange(retry, nullptr);
-			if (!game::get_dvar_bool("pl_boxRestart"))
-			{
-				return;
-			}
 
 			const auto name = game::get_map_name();
 			const auto map = std::ranges::find(maps, name, &map_config::name);
@@ -101,7 +193,7 @@ namespace components::box_restart
 			{
 				return;
 			}
-			if (std::ranges::none_of(map->locations, [](const location& loc) { return game::get_dvar_bool(loc.dvar); }))
+			if (!map->selected())
 			{
 				LOG_INFO("Box check: accepting any start on {}.", map->title);
 				return;
@@ -120,7 +212,23 @@ namespace components::box_restart
 
 		void check_start()
 		{
-			if (rounds::round_number > 1)
+			if (!loading && !pending)
+			{
+				return;
+			}
+
+			const auto now = clock::now();
+			if (rounds::round_number > 1 || !enabled_for_session() ||
+				(coop && (ready || now >= deadline)))
+			{
+				loading = false;
+				pending = retry = nullptr;
+				return;
+			}
+
+			// The host can be in-game while other players are still loading.
+			// Only act during the opening fade, before control returns to the group.
+			if (coop && !fading)
 			{
 				return;
 			}
@@ -136,9 +244,7 @@ namespace components::box_restart
 				return;
 			}
 
-			const auto now = clock::now();
-			if (now >= deadline || !game::get_dvar_bool("pl_boxRestart") ||
-				game::get_map_name() != pending->name)
+			if (now >= deadline || game::get_map_name() != pending->name)
 			{
 				if (now >= deadline)
 				{
@@ -172,7 +278,7 @@ namespace components::box_restart
 				return;
 			}
 
-			const auto tag = opening_location({entities, static_cast<size_t>(count)}, server_string);
+			const auto tag = opening_location({entities, static_cast<size_t>(count)}, server_string, coop);
 			if (tag.empty())
 			{
 				return;
@@ -185,8 +291,8 @@ namespace components::box_restart
 				pending = retry = nullptr;
 				return;
 			}
-			if (game::get_dvar_bool(it->dvar) ||
-				std::ranges::none_of(pending->locations, [](const location& loc) { return game::get_dvar_bool(loc.dvar); }))
+			const auto* selected = pending->selected();
+			if (!selected || selected == &*it)
 			{
 				LOG_INFO("Keeping starting box at {} on {}.", it->label, pending->title);
 				pending = retry = nullptr;
@@ -204,18 +310,31 @@ namespace components::box_restart
 			{
 				initial = &*it;
 				send_at = now + 500ms;
-				LOG_INFO("Starting box at {} on {}. Waiting for intro.", initial->label, pending->title);
+				LOG_INFO("Starting box at {} on {}.", initial->label, pending->title);
 				return;
 			}
 
-			retry = pending;
-			++sends;
-			// Only resend if the first request preceded player control and no new game initialized.
-			if (ready.load())
+			if (coop && (ready || !enabled_for_session()))
 			{
-				sends = 2;
+				pending = retry = nullptr;
+				return;
 			}
-			send_at = now + 2s;
+			retry = pending;
+			if (coop)
+			{
+				// One command per group start. Keep retry for confirmation on the next init.
+				pending = nullptr;
+			}
+			else
+			{
+				// Solo can retry once if the engine ignored an early request.
+				++sends;
+				if (ready.load())
+				{
+					sends = 2;
+				}
+				send_at = now + 2s;
+			}
 			LOG_INFO("Queuing fast_restart #{} for {}.", attempts + 1, initial->label);
 			game::command::execute("fast_restart");
 		}
@@ -230,13 +349,16 @@ namespace components::box_restart
 
 		void on_game_init() override
 		{
-			loading = game::get_dvar_bool("pl_boxRestart");
+			const bool previous_coop = coop;
+			coop = game::is_coop();
+			loading = enabled_for_session();
+			deadline = clock::now() + 30s;
 			pending = nullptr;
 			initial = nullptr;
 			fading = ready = false;
 			sends = 0;
 			counter = 0;
-			if (!loading)
+			if (!loading || previous_coop != coop)
 			{
 				retry = nullptr;
 			}
@@ -259,21 +381,21 @@ namespace components::box_restart
 				settings::register_setting(new settings::Toggle(name, description, dvar), category);
 			};
 
-			toggle("Auto Fast Restart", "pl_boxRestart", false, "Solo Zombies only. Applies on the next match start.");
+			toggle("Auto Fast Restart", "pl_boxRestart", false, "Applies in solo and when hosting co-op. In co-op, the match restarts for everyone.");
 			toggle("Show Restart Count", "pl_boxShowRestarts", true, "Show automatic box restarts in the trackers.");
 
 			game::funcs::Dvar_RegisterInt("pl_boxRestartLimit", 25, 1, 100, game::structs::DVAR_ARCHIVE, "");
 			settings::register_setting(new settings::Slider("Maximum Restarts", "Keep the next start after this many retries.", "pl_boxRestartLimit"), category);
-			settings::register_setting(new settings::Text("Select acceptable starting locations. Leave a map unchecked to accept any start."), category);
+			settings::register_setting(new settings::Separator("Starting Locations"), category);
 
 			for (const auto& map : maps)
 			{
-				settings::register_setting(new settings::Separator(map.title), category);
 				for (const auto& loc : map.locations)
 				{
-					toggle(loc.label, loc.dvar, false, map.title);
+					game::funcs::Dvar_RegisterBool(loc.dvar, false, game::structs::DVAR_ARCHIVE, map.title);
 				}
 			}
+			settings::register_setting(new map_choices(), category);
 		}
 
 		setting_priority settings_priority() const override

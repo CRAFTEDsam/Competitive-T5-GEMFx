@@ -135,14 +135,7 @@ namespace components::overlay
 							{
 								for (const auto& setting : current_category->get_settings())
 								{
-									auto* dvar = setting->get_dvar();
-
-									if (!dvar)
-									{
-										continue;
-									}
-
-									game::funcs::Dvar_Reset(dvar, game::structs::DVAR_SOURCE_INTERNAL);
+									setting->reset();
 								}
 
 								ImGui::CloseCurrentPopup();

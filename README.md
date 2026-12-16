@@ -123,4 +123,6 @@ Name 3
 ```
 
 ### First Box
-This feature, which is turned off by default, allows you to have the plugin automatically execute `fast_restart` until the first box location is at the one you want.
+In **F9 → First Box**, enable **Auto Fast Restart** and choose one starting location from each map's dropdown. Choose **Any** to accept every start on that map. The toggle is off by default and applies to solo games and co-op games you host.
+
+In co-op, the host's location choices and restart limit apply to everyone. The plugin checks the opening box during the intro and queues at most one `fast_restart` per co-op start.

@@ -49,6 +49,14 @@ namespace settings
 
 		virtual void draw_ui_component() {}
 
+		virtual void reset()
+		{
+			if (auto* dvar = has_dvar_ ? get_dvar() : nullptr)
+			{
+				game::funcs::Dvar_Reset(dvar, game::structs::DVAR_SOURCE_INTERNAL);
+			}
+		}
+
 		virtual layout_type get_layout() const
 		{
 			return this->layout_;
