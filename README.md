@@ -55,6 +55,7 @@ A full changelog can be found [here](CHANGELOG.md).
 ### Trackers
 - Ability to toggle all of Plutonium's native trackers.
 - Remaining box hits (will not be accurate on pre-patch).
+- Toggle for end of round SPH display.
 
 ### Demos
 - Contains an introduction to demo recording in Zombies.
@@ -98,6 +99,11 @@ All timers in the plugin are highly customizable, and are inside of the game as 
 - Trap Timers that displays all traps that have been hit.
 
 For off-host Game, Round, and Trap timers, install this version on the host and each player who wants timers. Enable the desired timers locally. The host can keep their HUD hidden. Clients update between host snapshots, so displayed times can lag by network latency. The synchronized display expires after three seconds without an update.
+
+### Cheat Sheet
+- Allows you to track your round times, special rounds, round SPH, etc.
+- Contains information on reset, box error, insta rounds, etc.
+- Also has map specific information, such as nuke times or the amount of shots it will take to kill using the Scavenger on COTD.
 
 ### Astronaut Name
 You can change the astronaut's name on Moon to any list of names that you want:
