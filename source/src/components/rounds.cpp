@@ -8,6 +8,32 @@ namespace components::rounds
 	std::set<int> special_rounds{};
 
 	int round_number = 0;
+	static unsigned short round_field = 0;
+
+	std::optional<int> get_round_number()
+	{
+		if (round_field)
+		{
+			return game::get_level_int(round_field);
+		}
+
+		// Map scripts change the checksum even when the common Zombies fields
+		// are unchanged. Verify the layout before using the standard field ID.
+		constexpr unsigned short zombie_total = 5421;
+		constexpr unsigned short zombie_ai_limit = 5538;
+		constexpr unsigned short round_start_time = 5545;
+		constexpr unsigned short standard_round_field = 4748;
+		const auto* pub = game::vars::gScrVarPub.get();
+		const bool known_scripts = (pub->checksum == 0x7A6D82F3 && pub->canonicalStrCount == 0x1E97)
+			|| (pub->checksum == 0xBAEE7AA4 && pub->canonicalStrCount == 0x1C67);
+		if (!known_scripts && (game::get_game_type() != game::GAMETYPE_ZM
+			|| game::get_level_int(zombie_ai_limit) != 24
+			|| !game::get_level_int(zombie_total) || !game::get_level_int(round_start_time)))
+		{
+			return std::nullopt;
+		}
+		return game::get_level_int(standard_round_field);
+	}
 
 	namespace moon
 	{
@@ -45,6 +71,7 @@ namespace components::rounds
 
 		void add_special_round()
 		{
+			round_number = get_round_number().value_or(round_number);
 			// prevent vanilla from placing the next round in there
 			if (!special_rounds.empty())
 			{
@@ -60,6 +87,8 @@ namespace components::rounds
 
 		void round_start()
 		{
+			round_number = get_round_number().value_or(round_number);
+
 			// cotd
 			if (game::get_map_name() == "zombie_coast"
 				&& !cotd::director_attacked
@@ -163,9 +192,22 @@ namespace components::rounds
 	public:
 		void on_startup() override
 		{
+			auto* events = plugin::get()->get_interface()->callbacks();
+			events->on_scripts_load([]
+			{
+				round_field = game::find_script_field("round_number");
+			});
+			events->on_scripts_execute([]
+			{
+				if (!round_field)
+				{
+					round_field = game::find_script_field("round_number");
+				}
+			});
+
 			callbacks::on_gsc_notify("between_round_over", []
 			{
-				round_number++;
+				round_number = get_round_number().value_or(round_number + 1);
 				component_loader::on_round_switch();
 			});
 			callbacks::on_gsc_notify("start_of_round", round_start);

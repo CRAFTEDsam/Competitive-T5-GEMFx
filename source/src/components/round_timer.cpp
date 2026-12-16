@@ -1,6 +1,7 @@
 #include <std_include.hpp>
 
 #include "callbacks.hpp"
+#include "round_timer.hpp"
 
 #include <utils/timer.hpp>
 
@@ -21,6 +22,17 @@ namespace components::round_timer
 
 	namespace
 	{
+		bool round_active = false;
+		std::chrono::milliseconds round_time{};
+
+		void reset_round()
+		{
+			timer.stop();
+			timer.reset();
+			round_active = false;
+			round_time = 0ms;
+		}
+
 		void apply_alignment(float total_width, float& x)
 		{
 			const auto alignment = timer_alignment->get();
@@ -35,22 +47,22 @@ namespace components::round_timer
 			}
 		}
 
-		void watch_for_pauses()
+		void update_round_timer()
 		{
-			auto coop = game::is_coop();
-			auto game_paused = game::is_paused();
-
-			// don't pause timer in coop
-			if (!coop)
+			if (!round_active)
 			{
-				if (game_paused)
-				{
-					timer.pause();
-				}
-				else
-				{
-					timer.resume();
-				}
+				return;
+			}
+
+			// Timer accumulates on elapsed(), even when the HUD is hidden.
+			round_time = timer.elapsed();
+			if (!game::is_coop() && game::is_paused())
+			{
+				timer.pause();
+			}
+			else
+			{
+				timer.resume();
 			}
 		}
 
@@ -96,11 +108,11 @@ namespace components::round_timer
 			}
 
 			// format the time
-			const auto round_time = timer.format(timer.elapsed(), draw_ms);
+			const auto time_text = timer.format(round_time, draw_ms);
 
 			// calculate the width
-			const auto len = std::strlen(round_time.c_str());
-			const auto text_width = static_cast<float>(game::funcs::R_TextWidth(round_time.c_str(), len, font));
+			const auto len = std::strlen(time_text.c_str());
+			const auto text_width = static_cast<float>(game::funcs::R_TextWidth(time_text.c_str(), len, font));
 			const auto final_width = text_width * scale;
 
 			// factor in the anchor value
@@ -108,7 +120,7 @@ namespace components::round_timer
 
 			// draw game time
 			game::drawing::text(
-				round_time.c_str(),
+				time_text.c_str(),
 				font,
 				x,
 				y * scale,
@@ -119,35 +131,46 @@ namespace components::round_timer
 		}
 	}
 
+	std::chrono::milliseconds elapsed()
+	{
+		return round_time;
+	}
+
 	class component final : public component_interface
 	{
 	public:
 		void on_startup() override
 		{
 			callbacks::on_draw(draw_round_timer);
-			callbacks::on_frame(watch_for_pauses);
+			callbacks::on_frame(update_round_timer);
 		}
 
 		void on_game_init() override
 		{
-			timer.reset();
-			timer.stop();
+			reset_round();
 		}
 
 		void on_game_shutdown() override
 		{
-			timer.reset();
-			timer.stop();
+			reset_round();
 		}
 
 		void on_round_start() override
 		{
-			timer.reset();
+			round_active = true;
+			round_time = 0ms;
 			timer.start();
 		}
 
 		void on_round_end() override
 		{
+			if (!round_active)
+			{
+				return;
+			}
+
+			round_active = false;
+			round_time = timer.elapsed();
 			timer.stop();
 		}
 

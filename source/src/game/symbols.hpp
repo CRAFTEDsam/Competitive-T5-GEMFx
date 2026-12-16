@@ -14,7 +14,9 @@ namespace game
 		WEAK symbol<int> num_entities{ 0x1C0314C };
 
 		WEAK symbol<structs::scrVarGlob_t*> gScrVarGlob{ 0x32C8580 };
-		WEAK symbol<structs::scrVarPub_t*> gScrVarPub{ 0x32C8680 };
+		WEAK symbol<structs::scrVarPub_t> gScrVarPub{ 0x32C8680 };
+		WEAK symbol<unsigned short> canonical_strings{ 0x30257B0 + 0x1C };
+		WEAK symbol<const unsigned char*> server_string_pool{ 0x3067C00 };
 
 		WEAK pointer<structs::Font_s> smallDevFont{ 0x2FF55F8 };
 		WEAK pointer<structs::Font_s> bigDevFont{ 0x2FF55FC };
@@ -28,6 +30,7 @@ namespace game
 
 	namespace funcs
 	{
+		//g 
 		WEAK symbol<int __cdecl(const char*)> G_ModelIndex{ 0x4294B0 };
 
 		// r
@@ -131,5 +134,9 @@ namespace game
 
 		WEAK symbol<structs::dvar_s* __cdecl(const char* dvarName, float r, float g, float b,
 			float a, unsigned __int16 flags, const char* description)> Dvar_RegisterColor{ 0x619AA0 };
+
+		// sv
+		WEAK symbol<int __cdecl(int client_num, int command_type, const char* commands)>
+			SV_GameSendServerCommand{ 0x543CF0 };
 	}
 }

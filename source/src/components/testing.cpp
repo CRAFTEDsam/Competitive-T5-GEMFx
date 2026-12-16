@@ -29,6 +29,18 @@ namespace components::testing
 			LOG_INFO("onlinegame: {}", onlinegame);
 			LOG_INFO("onlinegameandhost: {}", onlinegameandhost);
 		}
+
+		void iprintln_f()
+		{
+			const auto args = game::command::args();
+			if (args.size() == 0)
+			{
+				LOG_ERROR("USAGE: iprintln <text>");
+				return;
+			}
+
+			game::iprintln(args.at(0));
+		}
 	}
 
 	class component final : public component_interface
@@ -38,6 +50,7 @@ namespace components::testing
 		{
 			game::command::add("test", test_cmd_f);
 			game::command::add("print_onlinegame", print_onlinegame_f);
+			game::command::add("iprintln", iprintln_f);
 		}
 	};
 }

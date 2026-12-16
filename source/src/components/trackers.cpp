@@ -161,6 +161,7 @@ namespace components::trackers
 			pl_debugInfoY = game::funcs::Dvar_RegisterFloat("pl_debugInfoY", 16.0f, 16.0f, 640.0f, game::structs::DVAR_ARCHIVE, "");
 
 			pl_drawHitsRemaining = game::funcs::Dvar_RegisterBool("pl_drawHitsRemaining", false, game::structs::DVAR_ARCHIVE, "");
+			game::funcs::Dvar_RegisterBool("pl_showRoundSph", false, game::structs::DVAR_ARCHIVE, "");
 		#ifdef ILLEGAL_TRACKERS
 			pl_dropsGrabbed = game::funcs::Dvar_RegisterBool("pl_dropsGrabbed", false, game::structs::DVAR_ARCHIVE, "");
 			pl_drawClaymores = game::funcs::Dvar_RegisterBool("pl_drawClaymores", false, game::structs::DVAR_ARCHIVE, "");
@@ -387,6 +388,16 @@ namespace components::trackers
 						"pl_drawHitsRemaining"
 					);
 					settings::register_setting(hits_remaining, trackers);
+				}
+
+				{
+					static auto* round_sph = new settings::Toggle(
+						"Round SPH",
+						"Show seconds per horde to all players at the end of each normal round. "
+						"Only the host controls this message. The Cheat Sheet always records round SPH.",
+						"pl_showRoundSph"
+					);
+					settings::register_setting(round_sph, trackers);
 				}
 			}
 

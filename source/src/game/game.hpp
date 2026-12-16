@@ -44,10 +44,13 @@ namespace game
 	bool is_multiplayer();
 	bool in_strat_tester();
 	bool compare_colors(color_t a, color_t b);
+	void iprintln(const std::string& text);
 
 	void show_error(const std::string& message);
 
 	int get_free_variables();
+	unsigned short find_script_field(std::string_view name);
+	std::optional<int> get_level_int(unsigned short field);
 	int get_pluto_version();
 
 	gameType_t get_game_type();

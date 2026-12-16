@@ -99,10 +99,98 @@ namespace game
 			&& a.a == b.a;
 	}
 
+	void iprintln(const std::string& text)
+	{
+		if (!get_dvar_bool("sv_running") || text.empty())
+		{
+			return;
+		}
+
+		std::string command = "f \"\x15";
+
+		for (const unsigned char ch : text)
+		{
+			if (command.size() >= 1022)
+			{
+				break;
+			}
+
+			command += ch == '"' ? '\'' : (ch < ' ' ? ' ' : static_cast<char>(ch));
+		}
+
+		command += '"';
+
+		constexpr int all_clients = -1;
+		constexpr int sv_cmd_can_ignore = 0;
+		funcs::SV_GameSendServerCommand(all_clients, sv_cmd_can_ignore, command.c_str());
+	}
+
 	void show_error(const std::string& message)
 	{
 		MessageBoxA(nullptr, message.c_str(), "Competitive T5", MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);
 		ExitProcess(0);
+	}
+
+	// Resolve names while the compiler still owns the server string slots.
+	unsigned short find_script_field(std::string_view name)
+	{
+		const auto* pool = *vars::server_string_pool;
+		if (!pool || name.empty() || name.size() >= 255)
+		{
+			return 0;
+		}
+
+		for (unsigned int slot = 1; slot < 65536; ++slot)
+		{
+			const auto field = vars::canonical_strings.get()[slot];
+			const auto* entry = pool + slot * 16;
+			if (field && (entry[2] & 2) && entry[3] == name.size() + 1
+				&& slot * 16 + 4 + name.size() < 0x100000
+				&& std::memcmp(entry + 4, name.data(), name.size()) == 0)
+			{
+				return field;
+			}
+		}
+		return 0;
+	}
+
+	std::optional<int> get_level_int(unsigned short field)
+	{
+		static_assert(offsetof(structs::scrVarPub_t, levelId) == 0x20);
+		static_assert(offsetof(structs::scrVarGlob_t, childVariables) == 0x60000);
+		const auto* glob = *vars::gScrVarGlob;
+		const auto level = vars::gScrVarPub->levelId;
+		if (!glob || !field || !level || level >= VARIABLELIST_CHILD_BEGIN - 1)
+		{
+			return std::nullopt;
+		}
+
+		const auto& parent = glob->parentVariables[level + 1];
+		if (!parent.w.bits.status || parent.w.bits.type != 0x11) // T5 SP level object
+		{
+			return std::nullopt;
+		}
+
+		// The first sibling is a child ID. Subsequent links are hash slots.
+		auto id = parent.nextSibling;
+		for (int remaining = VARIABLELIST_CHILD_SIZE; id && remaining > 0; --remaining)
+		{
+			const auto& child = glob->childVariables[id];
+			if (!child.w.bits.status)
+			{
+				break;
+			}
+			if (child.w.bits.name == field)
+			{
+				if (static_cast<structs::VarType>(child.w.bits.type) == structs::VarType::INTEGER)
+				{
+					return child.u.u.intValue;
+				}
+				break;
+			}
+			id = child.nextSibling ? glob->childVariables[child.nextSibling].hash.id : 0;
+		}
+		return std::nullopt;
 	}
 
 	int get_free_variables()

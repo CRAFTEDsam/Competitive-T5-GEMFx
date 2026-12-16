@@ -4,6 +4,7 @@
 #include "cheat_sheet.hpp"
 
 #include "components/rounds.hpp"
+#include "components/round_sph.hpp"
 #include "components/overlay.hpp"
 #include "components/game_timer.hpp"
 
@@ -526,8 +527,14 @@ namespace cheat_sheet
 			const auto& special_rounds = rounds::special_rounds;
 
 		#ifdef STAGING_BUILD
-			// lore accurate round
-			ImGui::Text("Current Round: %i", rounds::round_number);
+			if (const auto round = rounds::get_round_number())
+			{
+				ImGui::Text("Current Round: %i", *round);
+			}
+			else
+			{
+				ImGui::TextUnformatted("Current Round: Unavailable");
+			}
 		#endif
 
 			// round times
@@ -552,6 +559,26 @@ namespace cheat_sheet
 					}
 				);
 			}
+
+			ImGui::SameLine();
+
+			draw_table(
+				"round_sph_table",
+				nullptr,
+				"Round SPH",
+				round_sph::get_history(),
+				{ "Round", "SPH" },
+				180.0f,
+				5,
+				[](const auto& data)
+				{
+					ImGui::TableSetColumnIndex(0);
+					ImGui::Text("%d", data.round);
+
+					ImGui::TableSetColumnIndex(1);
+					ImGui::TextUnformatted(data.value.c_str());
+				}
+			);
 
 			ImGui::SameLine();
 
