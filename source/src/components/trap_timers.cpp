@@ -2,6 +2,7 @@
 
 #include "trap_timers.hpp"
 #include "callbacks.hpp"
+#include "overlay.hpp"
 
 namespace components::trap_timers
 {
@@ -157,9 +158,11 @@ namespace components::trap_timers
 			const auto shadow = draw_shadow->get();
 			const auto show_ms = draw_millis->get();
 
+			bool drew_timer = false;
 			const auto draw_one = [&](timing remaining, timing cooldown)
 			{
 				if (remaining <= 0ms) return;
+				drew_timer = true;
 				const auto c = timers_color->get();
 				float color[4] = { c.r, c.g, c.b, c.a };
 
@@ -200,11 +203,20 @@ namespace components::trap_timers
 				{
 					draw_one(t.remaining, t.cooldown);
 				}
-				return;
 			}
-			for (const auto& t : active_trap_timers)
+			else
 			{
-				draw_one(t.timer.remaining(), t.cooldown_time);
+				for (const auto& t : active_trap_timers)
+				{
+					draw_one(t.timer.remaining(), t.cooldown_time);
+				}
+			}
+
+			if (overlay::open && !drew_timer)
+			{
+				// Preview both colors and the spacing between timers.
+				draw_one(75s, 45s);
+				draw_one(30s, 45s);
 			}
 		}
 	}
