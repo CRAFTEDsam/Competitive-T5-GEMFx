@@ -1,5 +1,6 @@
 #pragma once
 
+#ifdef ILLEGAL_TRACKERS
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -93,3 +94,4 @@ namespace components::box_restart
 		return triggers > 1 ? result : std::string_view{};
 	}
 }
+#endif

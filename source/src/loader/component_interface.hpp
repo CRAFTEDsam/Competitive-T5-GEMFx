@@ -16,8 +16,11 @@ enum class setting_priority
 	game_ui,
 	game_timer,
 	round_timer,
-	trap_timers,
+	trap_timers
+#ifdef ILLEGAL_TRACKERS
+	,
 	box_restart
+#endif
 };
 
 struct component_interface

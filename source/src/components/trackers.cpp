@@ -64,11 +64,14 @@ namespace components::trackers
 
 		void draw_trackers(float& y)
 		{
+			const auto show_labels = game::get_dvar_bool("cg_drawFPSLabels");
+
+		#ifdef ILLEGAL_TRACKERS
 			if (const int count = box_restart::displayed_restarts())
 			{
 				y += game::drawing::debug_line(std::format("box restarts: {}", count), y);
 			}
-			const auto show_labels = game::get_dvar_bool("cg_drawFPSLabels");
+		#endif
 
 		#ifdef ILLEGAL_TRACKERS
 			if (game::get_dvar_bool("pl_dropsGrabbed"))

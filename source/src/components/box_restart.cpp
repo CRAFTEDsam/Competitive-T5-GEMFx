@@ -1,5 +1,6 @@
 #include <std_include.hpp>
 
+#ifdef ILLEGAL_TRACKERS
 #include "box_restart.hpp"
 #include "callbacks.hpp"
 #include "rounds.hpp"
@@ -406,3 +407,4 @@ namespace components::box_restart
 }
 
 REGISTER_COMPONENT(components::box_restart::component)
+#endif
