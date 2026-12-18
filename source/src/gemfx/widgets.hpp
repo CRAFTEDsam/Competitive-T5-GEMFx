@@ -136,4 +136,19 @@ namespace settings
 	private:
 		std::string message_;
 	};
+
+	class GemfxResetAll final : public Setting
+	{
+	public:
+		GemfxResetAll() : Setting("Reset All GemFX Settings", "", "")
+		{
+			this->has_dvar_ = false;
+		}
+
+		void draw_ui_component() override;
+		void reset() override {}
+
+	private:
+		bool confirm_ = false;
+	};
 }

@@ -3,6 +3,7 @@
 #include "overlay/style.hpp"
 #include "gemfx.hpp"
 #include "widgets.hpp"
+#include "table.hpp"
 
 namespace settings
 {
@@ -31,10 +32,8 @@ namespace settings
 
 	void GemfxToggle::reset()
 	{
-		if (usable())
-		{
-			gemfx::set(this->line_, gemfx::default_value(this->line_));
-		}
+		// Intentionally empty: ct5's "Reset Tab Settings" must not touch GemFX.
+		// Use "Reset All GemFX Settings" on this tab instead.
 	}
 
 	// ---------------------------------------------------------------------- slider
@@ -66,10 +65,8 @@ namespace settings
 
 	void GemfxSlider::reset()
 	{
-		if (usable())
-		{
-			gemfx::set(this->line_, this->def_);
-		}
+		// Intentionally empty: ct5's "Reset Tab Settings" must not touch GemFX.
+		// Use "Reset All GemFX Settings" on this tab instead.
 	}
 
 	// ---------------------------------------------------------------------- choice
@@ -95,10 +92,8 @@ namespace settings
 
 	void GemfxChoice::reset()
 	{
-		if (usable())
-		{
-			gemfx::set(this->line_, gemfx::default_value(this->line_));
-		}
+		// Intentionally empty: ct5's "Reset Tab Settings" must not touch GemFX.
+		// Use "Reset All GemFX Settings" on this tab instead.
 	}
 
 	// ---------------------------------------------------------------------- section
@@ -191,27 +186,8 @@ namespace settings
 
 	void GemfxSection::reset()
 	{
-		if (!usable())
-		{
-			return;
-		}
-
-		const auto& d = this->def_;
-
-		if (d.enable_line >= 0)
-		{
-			gemfx::set(d.enable_line, gemfx::default_value(d.enable_line));
-		}
-
-		for (int i = 0; i < d.toggle_count; i++)
-		{
-			gemfx::set(d.toggles[i].line, d.toggles[i].def);
-		}
-
-		for (int i = 0; i < d.slider_count; i++)
-		{
-			gemfx::set(d.sliders[i].line, d.sliders[i].def);
-		}
+		// Intentionally empty: ct5's "Reset Tab Settings" must not touch GemFX.
+		// Use "Reset All GemFX Settings" on this tab instead.
 	}
 
 	// ---------------------------------------------------------------------- status
@@ -349,6 +325,90 @@ namespace settings
 		if (!this->message_.empty())
 		{
 			ImGui::TextWrapped("%s", this->message_.c_str());
+		}
+	}
+}
+
+namespace settings
+{
+	namespace
+	{
+		void reset_everything_to_defaults()
+		{
+			// base look and anti-aliasing
+			gemfx::set(gemfx::L_BASE_MODE, gemfx::default_value(gemfx::L_BASE_MODE));
+			gemfx::set(gemfx::L_AA_MODE, gemfx::default_value(gemfx::L_AA_MODE));
+
+			// every slider, toggle and enable switch in the sections
+			for (int s = 0; s < gemfx::section_count; s++)
+			{
+				const auto& d = gemfx::sections[s];
+
+				if (d.enable_line >= 0)
+				{
+					gemfx::set(d.enable_line, gemfx::default_value(d.enable_line));
+				}
+
+				for (int i = 0; i < d.toggle_count; i++)
+				{
+					gemfx::set(d.toggles[i].line, d.toggles[i].def);
+				}
+
+				for (int i = 0; i < d.slider_count; i++)
+				{
+					gemfx::set(d.sliders[i].line, d.sliders[i].def);
+				}
+			}
+
+			// dirt lens
+			gemfx::set(gemfx::L_DIRT_ENABLE, gemfx::default_value(gemfx::L_DIRT_ENABLE));
+			gemfx::set(gemfx::L_DIRT_SCRATCHY, gemfx::default_value(gemfx::L_DIRT_SCRATCHY));
+			gemfx::set(gemfx::L_DIRT_ADAPTIVE, gemfx::default_value(gemfx::L_DIRT_ADAPTIVE));
+			gemfx::set(gemfx::L_DIRT_STRENGTH, 150);
+			gemfx::set(gemfx::L_DIRT_OVERLAY, 115);
+			gemfx::set(gemfx::L_DIRT_INDEX, 1);
+
+			// hotkeys, compatibility mode and the injection method are left alone on purpose
+		}
+	}
+
+	void GemfxResetAll::draw_ui_component()
+	{
+		if (!usable())
+		{
+			return;
+		}
+
+		using ::overlay::style::scaled;
+
+		if (!this->confirm_)
+		{
+			if (ImGui::Button("Reset All GemFX Settings", ImVec2(scaled(220), scaled(26))))
+			{
+				this->confirm_ = true;
+			}
+
+			if (ImGui::IsItemHovered())
+			{
+				ImGui::SetTooltip("Sets every GemFX slider and switch back to its default.\n"
+					"Your hotkeys, compatibility mode and injection method are kept.\n"
+					"\"Revert to Game Start\" can undo it.");
+			}
+			return;
+		}
+
+		ImGui::TextColored(ImVec4(1.0f, 0.82f, 0.3f, 1.0f), "Reset every GemFX value to default?");
+
+		if (ImGui::Button("Yes, Reset", ImVec2(scaled(120), scaled(26))))
+		{
+			reset_everything_to_defaults();
+			this->confirm_ = false;
+		}
+
+		ImGui::SameLine();
+		if (ImGui::Button("Cancel", ImVec2(scaled(120), scaled(26))))
+		{
+			this->confirm_ = false;
 		}
 	}
 }

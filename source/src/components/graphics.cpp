@@ -85,6 +85,7 @@ namespace components::graphics
 
 			settings::register_setting(new settings::Separator("Presets"), graphics);
 			settings::register_setting(new settings::GemfxPresets(), graphics);
+			settings::register_setting(new settings::GemfxResetAll(), graphics);
 
 			settings::register_setting(new settings::Separator("Base Look"), graphics);
 			settings::register_setting(new settings::GemfxChoice(
