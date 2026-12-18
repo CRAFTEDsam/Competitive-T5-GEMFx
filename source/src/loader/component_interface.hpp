@@ -14,6 +14,7 @@ enum class setting_priority
 	trackers,
 	demos,
 	game_ui,
+	graphics,
 	game_timer,
 	round_timer,
 	trap_timers

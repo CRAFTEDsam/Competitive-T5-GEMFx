@@ -90,6 +90,17 @@ The following colors can be changed in the **Game UI** section:
 - Color of the low ammo warning.
 - Color of the no ammo warning.
 
+### Graphics (GemFX)
+In **F9 → Graphics**, edit a GemFX install live from inside the game. This tab does not inject or render anything itself: it reads and writes GemFX's own `GEMFX\Presets\current\GEMFX_settings.cfg` and asks GemFX to reload it. GemFX must already be installed next to `BlackOps.exe` (`d3d9.dll` and the `GEMFX` folder), and the tab tells you if it can't find it.
+- Toggle GemFX effects on and off.
+- Choose the base look (None, Realistic, TrueColor) and anti-aliasing.
+- Sections for the look, GEM shaders, SweetFX and dirt lens, each with an enable toggle and sliders. Right-click a slider to reset it to its default.
+- Save and load presets. Your own hotkey lines are kept when a preset is loaded.
+- Changes are applied after a short delay (adjustable) so dragging a slider doesn't rewrite the file on every frame.
+- The game is paused while the menu is open, so the live preview is behind the menu window; changes still render.
+- GemFX's default toggle key is F9, which is also the key for this menu. If that's your GemFX key, the tab shows a button to move it to F24 (restart the game afterwards).
+- All options are saved as `pl_gem*` dvars. Use `set pl_gemFolder "C:\path\to\game"` if GemFX is not next to the game exe.
+
 ### Timers
 All timers in the plugin are highly customizable, and are inside of the game as well.
 
