@@ -22,6 +22,11 @@ What it changes
   your presets are NOT overwritten. Presets that already exist, including "current"
   (your active settings) and any you made, stay as they are. Only presets that are not there
   yet are added. A copy of your presets is also saved to GEMFX_Presets_saved.
+- Fresh install: GemFX starts with every effect off and an empty "current" preset, so
+  nothing changes in your game until you choose something in the Graphics tab. If a
+  "current" preset already exists, it is left exactly as it is.
+- The Bahngos preset is included in the preset list. Pick it in the Graphics tab and load it
+  to get that look. GemFX's own default preset is in the list too.
 - If the game folder has a d3d9.dll that is not GemFX's (and no GEMFX folder), it is renamed
   to d3d9.dll.old first. Nothing is deleted.
 - No game files are edited.
