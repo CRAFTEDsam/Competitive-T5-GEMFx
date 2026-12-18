@@ -91,7 +91,7 @@ The following colors can be changed in the **Game UI** section:
 - Color of the no ammo warning.
 
 ### Graphics
-Live editing for a GemFX install, no separate configurator needed. GemFX itself has to be installed next to the game already, ct5 only edits its settings.
+Live editing for a GemFX install, no separate configurator needed. GemFX itself has to be in the game folder, ct5 only edits its settings. The **ct5-GemFX-Installer** download on the releases page installs it for you (run `Install-GemFX.bat`) and `Uninstall-GemFX.bat` removes it again.
 - Toggle for GemFX effects, to compare with and without.
 - Base shader and anti-aliasing options.
 - Sliders and switches for the look, GemFX shaders, SweetFX and dirt lens. Right-click a slider to reset it.

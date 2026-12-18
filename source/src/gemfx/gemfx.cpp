@@ -364,7 +364,7 @@ namespace gemfx
 		}
 
 		is_ready = false;
-		set_status("GemFX was not found next to the game. Set the folder with: set pl_gemFolder \"C:\\path\\to\\game\" and restart.");
+		set_status("GemFX was not found next to the game. Install it with Install-GemFX.bat from the ct5 download page, or point to it with: set pl_gemFolder \"C:\\path\\to\\game\" and restart.");
 		return false;
 	}
 
