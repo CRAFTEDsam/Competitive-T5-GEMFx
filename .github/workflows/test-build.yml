@@ -1,0 +1,46 @@
+name: Test build
+
+# Builds ct5.dll so it can be downloaded and tried in game. Run it from the Actions tab
+# ("Run workflow") or it runs on every push to a feature branch.
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main, master, develop]
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Get premake5
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/premake/premake-core/releases/download/v5.0.0-beta2/premake-5.0.0-beta2-windows.zip -OutFile premake.zip
+          New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\premake" | Out-Null
+          Expand-Archive premake.zip -DestinationPath "$env:RUNNER_TEMP\premake"
+          "$env:RUNNER_TEMP\premake" | Out-File -FilePath $env:GITHUB_PATH -Append
+
+      - name: Generate project
+        working-directory: source
+        run: premake5 vs2022
+
+      - uses: microsoft/setup-msbuild@v2
+
+      # The project's post-build step moves ct5.dll into this folder, so it has to exist.
+      - name: Build
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "$env:LOCALAPPDATA\Plutonium-oldstable\plugins" | Out-Null
+          msbuild source\build\competitive-t5.sln /m /p:Configuration=Release /p:Platform=Win32
+          if (-not (Test-Path "$env:LOCALAPPDATA\Plutonium-oldstable\plugins\ct5.dll")) { throw "ct5.dll was not produced" }
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          Copy-Item "$env:LOCALAPPDATA\Plutonium-oldstable\plugins\ct5.dll" out\ct5.dll
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ct5-dll
+          path: out/ct5.dll
