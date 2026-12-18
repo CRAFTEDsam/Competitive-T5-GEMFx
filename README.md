@@ -101,6 +101,7 @@ Live editing for a GemFX install, no separate configurator needed. GemFX itself 
 - Save and load presets.
 - Button to reset every GemFX setting. **Reset Tab Settings** does not touch GemFX.
 - Options for how and when changes are applied.
+- Toggle to hide the pause screen's dimming while the Graphics tab is open, so you can see your changes. It comes back on other tabs and when the menu closes.
 - Button to move GemFX's own toggle key from F9 to F24, so it does not open this menu. Restart the game afterwards.
 - Toggle to turn GemFX off completely without uninstalling it. Restart the game afterwards.
 

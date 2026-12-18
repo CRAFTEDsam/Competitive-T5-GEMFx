@@ -1,6 +1,8 @@
 #include <std_include.hpp>
 
 #include "dvars.hpp"
+#include "graphics.hpp"
+#include "overlay.hpp"
 
 namespace components::game_ui
 {
@@ -32,6 +34,12 @@ namespace components::game_ui
 		{
 			dvars::register_sync<bool>("cg_drawpaused", []
 			{
+				// the Graphics tab lets you see the picture while you edit it
+				if (graphics::hide_pause_dim())
+				{
+					return false;
+				}
+
 				const bool is_frontend = game::get_game_type() == game::GAMETYPE_FRONTEND;
 				const bool blur = pl_pauseMenuBlur && pl_pauseMenuBlur->current.enabled;
 				return blur ? true : (is_frontend ? false : !game::is_paused());

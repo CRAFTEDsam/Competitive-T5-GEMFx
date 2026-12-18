@@ -1,6 +1,8 @@
 #include <std_include.hpp>
 
 #include "callbacks.hpp"
+#include "graphics.hpp"
+#include "overlay.hpp"
 
 #include "gemfx/gemfx.hpp"
 #include "gemfx/widgets.hpp"
@@ -9,6 +11,8 @@ namespace components::graphics
 {
 	namespace
 	{
+		settings::Category* graphics_category = nullptr;
+
 		void register_dvars()
 		{
 			constexpr auto flags = game::structs::DVAR_ARCHIVE;
@@ -16,6 +20,7 @@ namespace components::graphics
 			game::funcs::Dvar_RegisterBool("pl_gemLiveApply", true, flags, "");
 			game::funcs::Dvar_RegisterBool("pl_gemReloadKey", true, flags, "");
 			game::funcs::Dvar_RegisterInt("pl_gemDelay", 250, 0, 2000, flags, "");
+			game::funcs::Dvar_RegisterBool("pl_gemClearPause", true, flags, "");
 			game::funcs::Dvar_RegisterString("pl_gemFolder", "", flags, "");
 			game::funcs::Dvar_RegisterInt("pl_gemGemOff", 0, 0, 0x7FFFFFFF, flags, "");
 			game::funcs::Dvar_RegisterInt("pl_gemSweetOff", 0, 0, 0x7FFFFFFF, flags, "");
@@ -31,6 +36,14 @@ namespace components::graphics
 				}
 			}
 		}
+	}
+
+	bool hide_pause_dim()
+	{
+		return overlay::open
+			&& graphics_category
+			&& overlay::current_category == graphics_category
+			&& game::get_dvar_bool("pl_gemClearPause");
 	}
 
 	class component final : public component_interface
@@ -57,6 +70,7 @@ namespace components::graphics
 		void register_settings() override
 		{
 			static auto* graphics = new settings::Category("Graphics");
+			graphics_category = graphics;
 			settings::register_category(graphics);
 
 			settings::register_setting(new settings::Text(
@@ -75,6 +89,13 @@ namespace components::graphics
 				"On: changes are written a moment after you stop dragging a slider.\n"
 				"Off: they wait until you click \"Apply Now\".",
 				"pl_gemLiveApply"), graphics);
+
+			settings::register_setting(new settings::Toggle(
+				"Hide Pause Dimming on This Tab",
+				"The menu pauses the game, and the pause screen dims and blurs the picture.\n"
+				"With this on, that dimming is removed while this tab is open so you can see what your changes do. "
+				"It comes back on the other tabs and when the menu closes.",
+				"pl_gemClearPause"), graphics);
 
 			settings::register_setting(new settings::Toggle(
 				"Press GemFX Reload Key",
