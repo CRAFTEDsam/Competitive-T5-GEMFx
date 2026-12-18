@@ -11,21 +11,27 @@ Install
 -------
 1. Extract this whole zip somewhere (not inside the game folder).
 2. Double-click Install-GemFX.bat and follow the questions.
-3. Make sure ct5.dll is in your Plutonium plugins folder.
-4. Start Black Ops 1 Zombies through Plutonium, press F9 and open Graphics.
+3. Start Black Ops 1 Zombies through Plutonium, press F9 and open Graphics.
 
 What it changes
 ---------------
+- If ct5.dll is in this download, it is copied to %LocalAppData%\Plutonium-oldstable\plugins
+  (an older ct5.dll is kept once as ct5.dll.old). Otherwise put ct5.dll there yourself.
 - Copies d3d9.dll, GEMFX_Readme.txt and the GEMFX folder into your game folder.
-- If you already had a d3d9.dll or GEMFX folder, they are renamed to d3d9.dll.old
-  and GEMFX_old first. Nothing is deleted.
+- Updating: if GemFX is already installed, its files are replaced with the new ones, but
+  your presets are NOT overwritten. Presets that already exist, including "current"
+  (your active settings) and any you made, stay as they are. Only presets that are not there
+  yet are added. A copy of your presets is also saved to GEMFX_Presets_saved.
+- If the game folder has a d3d9.dll that is not GemFX's (and no GEMFX folder), it is renamed
+  to d3d9.dll.old first. Nothing is deleted.
 - No game files are edited.
-- GemFX's own toggle key is set to F24 (a key no keyboard has) so it does not
-  clash with F9. Turn effects on and off with the checkbox in the Graphics tab.
+- On a fresh install GemFX's own toggle key is F24 so it does not clash with F9. If your
+  existing settings still use F9, the Graphics tab has a button to move it.
 
 Remove
 ------
-Run Uninstall-GemFX.bat. It also puts the .old files back.
+Run Uninstall-GemFX.bat. It saves your presets to GEMFX_Presets_saved, removes GemFX and
+puts d3d9.dll.old back if there is one. It does not remove ct5.dll.
 You can also turn GemFX off without removing it: untick "GemFX installed" at the
 bottom of the Graphics tab and restart the game.
 
@@ -38,4 +44,4 @@ the GemFX files in a folder called GemFX next to the scripts:
   GemFX\GEMFX_Readme.txt
   GemFX\GEMFX\...
 
-then zip the folder as ct5-GemFX-Installer.zip.
+and put ct5.dll next to the scripts (optional), then zip the folder as ct5-GemFX-Installer.zip.

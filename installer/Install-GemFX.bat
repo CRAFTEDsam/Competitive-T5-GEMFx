@@ -5,14 +5,40 @@ echo ==================================================
 echo   ct5 - GemFX installer
 echo ==================================================
 echo.
-echo This puts GemFX (graphics effects) into your Black Ops 1 game folder so
-echo the Graphics tab in the ct5 menu (F9) can edit it.
-echo It does not change any game files. Anything it replaces is renamed, not deleted.
+echo This installs the ct5 plugin (if it is included) and GemFX (graphics effects).
+echo It does not change any game files. Your GemFX presets are kept.
 echo.
 
 if not exist "%~dp0GemFX\d3d9.dll" goto :nopayload
 if not exist "%~dp0GemFX\GEMFX\" goto :nopayload
 
+rem ---------------------------------------------------------------- ct5.dll
+set "PLUG=%LocalAppData%\Plutonium-oldstable\plugins"
+if not exist "%~dp0ct5.dll" goto :noct5
+echo STEP 1 - ct5 plugin
+echo   ct5.dll will be copied to:
+echo   %PLUG%
+set "OK="
+set /p "OK=Install ct5.dll there? Type Y or N: "
+if /i not "%OK%"=="Y" goto :skipct5
+if not exist "%PLUG%" mkdir "%PLUG%"
+if exist "%PLUG%\ct5.dll" if not exist "%PLUG%\ct5.dll.old" copy /Y "%PLUG%\ct5.dll" "%PLUG%\ct5.dll.old" >nul
+copy /Y "%~dp0ct5.dll" "%PLUG%\ct5.dll" >nul
+if errorlevel 1 goto :fail
+echo   ct5.dll installed.
+goto :afterct5
+:noct5
+echo STEP 1 - ct5 plugin
+echo   ct5.dll is not included in this download, so only GemFX will be installed.
+echo   Put ct5.dll in %PLUG% yourself.
+goto :afterct5
+:skipct5
+echo   Skipped ct5.dll.
+:afterct5
+echo.
+
+rem ---------------------------------------------------------------- game folder
+echo STEP 2 - GemFX
 set "GAME="
 call :tryfolder "%ProgramFiles(x86)%\Steam\steamapps\common\Call of Duty Black Ops"
 call :tryfolder "%ProgramFiles%\Steam\steamapps\common\Call of Duty Black Ops"
@@ -50,25 +76,31 @@ echo Installing into: %GAME%
 echo Close Black Ops 1 first if it is running.
 echo.
 
-if exist "%GAME%\GEMFX" (
-  if exist "%GAME%\GEMFX_old" goto :oldexists
-  echo Found an existing GEMFX folder. Renaming it to GEMFX_old.
-  ren "%GAME%\GEMFX" GEMFX_old
-  if errorlevel 1 goto :fail
-)
+rem An existing GEMFX folder means d3d9.dll is already GemFX's own, so it is simply updated.
+rem Without one, a d3d9.dll belongs to something else (ReShade, for example): keep it as d3d9.dll.old.
+if exist "%GAME%\GEMFX\" goto :update
+if not exist "%GAME%\d3d9.dll" goto :copy
+if exist "%GAME%\d3d9.dll.old" goto :copy
+echo Found a different d3d9.dll. Renaming it to d3d9.dll.old.
+ren "%GAME%\d3d9.dll" d3d9.dll.old
+if errorlevel 1 goto :fail
+goto :copy
 
-if exist "%GAME%\d3d9.dll" (
-  if exist "%GAME%\d3d9.dll.old" (
-    echo A d3d9.dll.old already exists, so the current d3d9.dll will be replaced without a backup.
-  ) else (
-    echo Found an existing d3d9.dll. Renaming it to d3d9.dll.old.
-    ren "%GAME%\d3d9.dll" d3d9.dll.old
-    if errorlevel 1 goto :fail
-  )
-)
+:update
+echo GemFX is already installed here, so it will be updated.
+if not exist "%GAME%\GEMFX\Presets\" goto :copy
+echo Saving a copy of your presets to GEMFX_Presets_saved ...
+robocopy "%GAME%\GEMFX\Presets" "%GAME%\GEMFX_Presets_saved" /E /NFL /NDL /NJH /NJS /NP >nul
+if errorlevel 8 goto :fail
 
+:copy
 echo Copying GemFX, this can take a minute...
-robocopy "%~dp0GemFX" "%GAME%" /E /NFL /NDL /NJH /NJS /NP >nul
+rem Everything except the presets: new and changed files replace old ones.
+robocopy "%~dp0GemFX" "%GAME%" /E /XD Presets /NFL /NDL /NJH /NJS /NP >nul
+if errorlevel 8 goto :fail
+rem Presets: only files that are not there yet are added. Existing presets and your
+rem current settings are never overwritten.
+robocopy "%~dp0GemFX\GEMFX\Presets" "%GAME%\GEMFX\Presets" /E /XC /XN /XO /NFL /NDL /NJH /NJS /NP >nul
 if errorlevel 8 goto :fail
 
 if not exist "%GAME%\d3d9.dll" goto :fail
@@ -77,12 +109,11 @@ if not exist "%GAME%\GEMFX\Presets\current\GEMFX_settings.cfg" goto :fail
 echo.
 echo ==================================================
 echo   Done.
-echo   1. Make sure ct5.dll is in your Plutonium plugins folder.
-echo   2. Start Black Ops 1 Zombies through Plutonium.
-echo   3. Press F9 and open the Graphics tab.
+echo   Start Black Ops 1 Zombies through Plutonium, press F9 and open Graphics.
 echo.
-echo   GemFX's own toggle key is set to F24 so it does not clash with F9.
-echo   Use the "GemFX effects on" box in the Graphics tab instead.
+echo   Your existing GemFX presets and current settings were kept. If GemFX's own
+echo   toggle key is still F9, the Graphics tab will offer a button to move it to
+echo   F24 so it does not clash with the ct5 menu.
 echo ==================================================
 pause
 exit /b 0
@@ -101,13 +132,6 @@ exit /b 1
 :nogame
 echo.
 echo That is not a valid folder. Run the installer again.
-pause
-exit /b 1
-
-:oldexists
-echo.
-echo A folder named GEMFX_old already exists in your game folder.
-echo Move or delete it, then run this installer again.
 pause
 exit /b 1
 
