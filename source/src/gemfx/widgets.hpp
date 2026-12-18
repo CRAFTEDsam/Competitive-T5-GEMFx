@@ -186,11 +186,11 @@ namespace settings
 	// on_graphics_tab: the ct5 menu is open on the Graphics tab right now.
 	void run_switch_tick(bool menu_open, bool on_graphics_tab);
 
-	// which key switches GemFX's Blur effect on and off
+	// the H hotkey that switches GemFX's Blur effect on and off; off by default so the menu is the only control
 	class GemfxBlurKey final : public Setting
 	{
 	public:
-		GemfxBlurKey() : Setting("Blur Toggle Key", "", "")
+		GemfxBlurKey() : Setting("Blur Hotkey (H)", "", "")
 		{
 			this->has_dvar_ = false;
 		}

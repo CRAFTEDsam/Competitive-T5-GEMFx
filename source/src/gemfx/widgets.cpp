@@ -593,52 +593,24 @@ namespace settings
 			return;
 		}
 
-		struct key_choice
-		{
-			const char* label;
-			int code;
-		};
-
 		// 135 is F24, a key no keyboard has, so it switches the shortcut off
-		static constexpr key_choice choices[] = {
-			{ "Off", 135 },
-			{ "H", 72 },
-			{ "K", 75 },
-			{ "B", 66 },
-			{ "F11", 122 },
-		};
+		constexpr int key_off = 135;
+		constexpr int key_h = 72;
 
 		const auto current = gemfx::get(gemfx::L_KEY_BLUR);
-		auto preview = std::string("Key code ") + std::to_string(current);
-		for (const auto& c : choices)
-		{
-			if (c.code == current)
-			{
-				preview = c.label;
-			}
-		}
+		auto on = current != key_off;
 
-		ImGui::TextUnformatted(this->get_name().c_str());
-		ImGui::PushItemWidth(::overlay::style::scaled(COMPONENT_WIDTH));
-		if (ImGui::BeginCombo("##_gemfx_blurkey", preview.c_str()))
+		if (ImGui::Checkbox(this->get_name().c_str(), &on))
 		{
-			for (const auto& c : choices)
-			{
-				if (ImGui::Selectable(c.label, c.code == current))
-				{
-					gemfx::set(gemfx::L_KEY_BLUR, c.code);
-				}
-			}
-
-			ImGui::EndCombo();
+			// turning it on puts the key back to what the Bahngos preset uses
+			gemfx::set(gemfx::L_KEY_BLUR, on ? key_h : key_off);
 		}
-		ImGui::PopItemWidth();
 
 		if (ImGui::IsItemHovered())
 		{
 			ImGui::PushTextWrapPos(::overlay::style::scaled(420.0f));
-			ImGui::SetTooltip("%s", "GemFX can switch its Blur effect on and off with a key while you play. "
-				"The Bahngos preset uses H, GemFX's own default is K. Choose Off if you press it by accident. "
+			ImGui::SetTooltip("%s", "When this is on, pressing H in game switches GemFX's Blur effect on and off, "
+				"and the whole screen gets blurred. Leave it off to control Blur only with the Blur box under GemFX Shaders. "
 				"Restart the game if it does not change right away.");
 			ImGui::PopTextWrapPos();
 		}
