@@ -95,6 +95,7 @@ Live editing for a GemFX install, no separate configurator needed. GemFX itself 
 - Toggle for GemFX effects, to compare with and without.
 - Base shader and anti-aliasing options.
 - Sliders and switches for the look, GemFX shaders, SweetFX and dirt lens. Right-click a slider to reset it.
+- Hover over any effect or option for what it does and a rough FPS impact: Low, Medium, High or Extreme.
 - Save and load presets.
 - Button to reset every GemFX setting. **Reset Tab Settings** does not touch GemFX.
 - Options for how and when changes are applied.

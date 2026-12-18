@@ -59,6 +59,10 @@ namespace components::graphics
 
 			settings::register_setting(new settings::Text(
 				"Edits your GemFX preset live. GemFX must be installed next to the game (d3d9.dll and the GEMFX folder)."), graphics);
+			settings::register_setting(new settings::Text(
+				"Hover over any effect or option to see what it does and a rough FPS impact (Low, Medium, High or Extreme). "
+				"The FPS ratings are estimates, not measurements, and change with your graphics card and resolution.",
+				ImVec4(0.7f, 0.7f, 0.7f, 1.0f)), graphics);
 			settings::register_setting(new settings::GemfxStatus(), graphics);
 			settings::register_setting(new settings::GemfxKeyNotice(), graphics);
 
@@ -89,9 +93,15 @@ namespace components::graphics
 
 			settings::register_setting(new settings::Separator("Base Look"), graphics);
 			settings::register_setting(new settings::GemfxChoice(
-				"Base Shader", "", gemfx::L_BASE_MODE, { "None", "Realistic", "TrueColor" }), graphics);
+				"Base Shader",
+				"None turns the base look off. Realistic and TrueColor are GemFX's two base looks, each with its own settings below.\n\n"
+				"FPS impact: None is free, Realistic and TrueColor are Medium (rough estimate, depends on your graphics card and resolution).",
+				gemfx::L_BASE_MODE, { "None", "Realistic", "TrueColor" }), graphics);
 			settings::register_setting(new settings::GemfxChoice(
-				"Anti-Aliasing", "", gemfx::L_AA_MODE, { "Off", "FXAA x1", "FXAA x2" }), graphics);
+				"Anti-Aliasing",
+				"FXAA smooths jagged edges. x2 is stronger than x1.\n\n"
+				"FPS impact: Off is free, FXAA x1 is Low, FXAA x2 is Low to Medium (rough estimate).",
+				gemfx::L_AA_MODE, { "Off", "FXAA x1", "FXAA x2" }), graphics);
 			add_sections(graphics, "Look");
 
 			settings::register_setting(new settings::Separator("GemFX Shaders"), graphics);
@@ -101,15 +111,18 @@ namespace components::graphics
 			add_sections(graphics, "SweetFX");
 
 			settings::register_setting(new settings::Separator("Dirt Lens"), graphics);
-			settings::register_setting(new settings::GemfxToggle("Enable Dirt Lens", "", gemfx::L_DIRT_ENABLE), graphics);
-			settings::register_setting(new settings::GemfxToggle("Scratchy Overlay", "", gemfx::L_DIRT_SCRATCHY), graphics);
-			settings::register_setting(new settings::GemfxToggle("Adaptive", "", gemfx::L_DIRT_ADAPTIVE), graphics);
+			settings::register_setting(new settings::GemfxToggle("Enable Dirt Lens",
+				"Draws a dirty lens texture over the picture, strongest around bright lights.\n\nFPS impact: Low (rough estimate).", gemfx::L_DIRT_ENABLE), graphics);
+			settings::register_setting(new settings::GemfxToggle("Scratchy Overlay",
+				"Uses the scratched version of the dirt textures instead of the clear one.", gemfx::L_DIRT_SCRATCHY), graphics);
+			settings::register_setting(new settings::GemfxToggle("Adaptive",
+				"Uses the adaptive version of the dirt textures.", gemfx::L_DIRT_ADAPTIVE), graphics);
 			settings::register_setting(new settings::GemfxSlider(
 				"Dirt Texture (1-32)",
 				"Copies GEMFX\\Resources\\Textures\\Sources\\dirt_N.dds into place a moment after you stop dragging.",
 				gemfx::L_DIRT_INDEX, 1, 32, 1), graphics);
-			settings::register_setting(new settings::GemfxSlider("Dirt Strength", "", gemfx::L_DIRT_STRENGTH, 0, 300, 150), graphics);
-			settings::register_setting(new settings::GemfxSlider("Overlay Strength", "", gemfx::L_DIRT_OVERLAY, 0, 300, 115), graphics);
+			settings::register_setting(new settings::GemfxSlider("Dirt Strength", "How strong the dirt shows up.\n\nRange 0 to 300, default 150. Right-click to reset.", gemfx::L_DIRT_STRENGTH, 0, 300, 150), graphics);
+			settings::register_setting(new settings::GemfxSlider("Overlay Strength", "How strong the dirt overlay texture is.\n\nRange 0 to 300, default 115. Right-click to reset.", gemfx::L_DIRT_OVERLAY, 0, 300, 115), graphics);
 
 			settings::register_setting(new settings::Separator("Install"), graphics);
 			settings::register_setting(new settings::GemfxInstall(), graphics);

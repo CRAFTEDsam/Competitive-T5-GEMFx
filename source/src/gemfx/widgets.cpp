@@ -3,6 +3,7 @@
 #include "overlay/style.hpp"
 #include "gemfx.hpp"
 #include "widgets.hpp"
+#include "info.hpp"
 #include "table.hpp"
 
 namespace settings
@@ -12,6 +13,23 @@ namespace settings
 		bool usable()
 		{
 			return gemfx::ready();
+		}
+
+		// hover text for the item that was just drawn
+		void tip(const std::string& text)
+		{
+			if (!text.empty() && ImGui::IsItemHovered())
+			{
+				ImGui::PushTextWrapPos(::overlay::style::scaled(420.0f));
+				ImGui::SetTooltip("%s", text.c_str());
+				ImGui::PopTextWrapPos();
+			}
+		}
+
+		std::string toggle_tip(const int line)
+		{
+			const auto* help = gemfx::line_help(line);
+			return help ? help : "";
 		}
 	}
 
@@ -27,6 +45,12 @@ namespace settings
 		if (ImGui::Checkbox(this->get_name().c_str(), &value))
 		{
 			gemfx::set(this->line_, value ? 1 : 0);
+		}
+
+		// ct5 shows the description itself when there is one
+		if (this->get_description().empty())
+		{
+			tip(toggle_tip(this->line_));
 		}
 	}
 
@@ -57,6 +81,11 @@ namespace settings
 		if (ImGui::IsItemClicked(ImGuiMouseButton_Right))
 		{
 			gemfx::set(this->line_, this->def_);
+		}
+
+		if (this->get_description().empty())
+		{
+			tip(gemfx::line_tooltip(this->line_, this->min_, this->max_, this->def_));
 		}
 
 		ImGui::SameLine();
@@ -121,6 +150,7 @@ namespace settings
 		if (d.enable_line >= 0 && !has_body)
 		{
 			draw_enable(d.name);
+			tip(gemfx::effect_tooltip(d.name));
 			ImGui::PopID();
 			return;
 		}
@@ -134,10 +164,14 @@ namespace settings
 		if (d.enable_line >= 0)
 		{
 			draw_enable("##enable");
+			tip(gemfx::effect_tooltip(d.name));
 			ImGui::SameLine();
 		}
 
-		if (ImGui::CollapsingHeader(title.c_str()))
+		const auto open = ImGui::CollapsingHeader(title.c_str());
+		tip(gemfx::effect_tooltip(d.name));
+
+		if (open)
 		{
 			ImGui::Indent();
 
@@ -151,6 +185,8 @@ namespace settings
 				{
 					gemfx::set(t.line, on ? 1 : 0);
 				}
+
+				tip(toggle_tip(t.line));
 
 				ImGui::PopID();
 			}
@@ -172,6 +208,8 @@ namespace settings
 				{
 					gemfx::set(s.line, s.def);
 				}
+
+				tip(gemfx::line_tooltip(s.line, s.min, s.max, s.def));
 
 				ImGui::SameLine();
 				ImGui::TextUnformatted(s.label);
