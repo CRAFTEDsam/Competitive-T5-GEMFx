@@ -48,14 +48,14 @@ namespace components::round_sph
 		}
 
 		// Below a full horde (24) the count is zombies, from a full horde up it is hordes.
-		std::string format_round_zombies(int round, int zombies)
+		std::string format_round_zombies(int zombies)
 		{
 			if (zombies < 24)
 			{
-				return std::format("Round {}: {} zombies", round, zombies);
+				return std::format("{} zombies", zombies);
 			}
 
-			return std::format("Round {}: {:.2f} hordes ({} zombies)", round, zombies / 24.0, zombies);
+			return std::format("{:.2f} hordes ({} zombies)", zombies / 24.0, zombies);
 		}
 
 		void reset()
@@ -113,7 +113,7 @@ namespace components::round_sph
 				&& game::get_game_type() == game::GAMETYPE_ZM
 				&& game::get_dvar_bool("pl_showRoundZombies"))
 			{
-				game::iprintln(format_round_zombies(*timed_round, round_zombies));
+				game::iprintln(format_round_zombies(round_zombies));
 			}
 		}
 
