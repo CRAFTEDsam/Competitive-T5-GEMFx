@@ -97,6 +97,11 @@ namespace components::graphics
 				"Off: they wait until you click \"Apply Now\".",
 				"pl_gemLiveApply"), graphics);
 
+			settings::register_setting(new settings::Text(
+				"To see your changes in real time: go into god mode first (type god in the console, if your game allows it), "
+				"then use the switch below to unpause the game. Zombies can still attack you while the menu is open. "
+				"The game pauses again if you move to another tab.",
+				ImVec4(1.0f, 0.82f, 0.3f, 1.0f)), graphics);
 			settings::register_setting(new settings::GemfxRunSwitch(), graphics);
 
 			settings::register_setting(new settings::Toggle(
