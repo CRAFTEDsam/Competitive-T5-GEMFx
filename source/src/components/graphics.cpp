@@ -55,6 +55,13 @@ namespace components::graphics
 
 			// writes pending changes once the delay has passed, also while the menu is closed
 			callbacks::on_frame(gemfx::tick);
+
+			// pause again if the player leaves the Graphics tab while the game is running
+			callbacks::on_frame([]
+			{
+				settings::run_switch_tick(overlay::open,
+					overlay::open && graphics_category && overlay::current_category == graphics_category);
+			});
 		}
 
 		void on_post_startup() override
@@ -89,6 +96,8 @@ namespace components::graphics
 				"On: changes are written a moment after you stop dragging a slider.\n"
 				"Off: they wait until you click \"Apply Now\".",
 				"pl_gemLiveApply"), graphics);
+
+			settings::register_setting(new settings::GemfxRunSwitch(), graphics);
 
 			settings::register_setting(new settings::Toggle(
 				"Hide Pause Dimming on This Tab",

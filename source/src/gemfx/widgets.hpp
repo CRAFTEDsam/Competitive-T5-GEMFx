@@ -168,4 +168,21 @@ namespace settings
 	private:
 		gemfx::group group_;
 	};
+
+	// Unpauses the game while the menu is open on this tab, so the picture moves while you edit.
+	class GemfxRunSwitch final : public Setting
+	{
+	public:
+		GemfxRunSwitch() : Setting("Keep Game Running While Editing", "", "")
+		{
+			this->has_dvar_ = false;
+		}
+
+		void draw_ui_component() override;
+		void reset() override {}
+	};
+
+	// Puts the game back on pause if the player leaves the Graphics tab while it is running.
+	// on_graphics_tab: the ct5 menu is open on the Graphics tab right now.
+	void run_switch_tick(bool menu_open, bool on_graphics_tab);
 }

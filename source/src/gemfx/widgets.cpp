@@ -474,3 +474,79 @@ namespace settings
 		}
 	}
 }
+
+namespace settings
+{
+	namespace
+	{
+		// true only while the game was unpaused by the switch below
+		bool unpaused_by_us = false;
+
+		bool can_run_unpaused()
+		{
+			return game::is_ingame()
+				&& game::get_game_type() != game::GAMETYPE_FRONTEND
+				&& !game::is_coop();
+		}
+	}
+
+	void GemfxRunSwitch::draw_ui_component()
+	{
+		const auto allowed = can_run_unpaused();
+		auto running = allowed && !game::is_paused();
+
+		ImGui::BeginDisabled(!allowed);
+		if (ImGui::Checkbox(this->get_name().c_str(), &running))
+		{
+			// the game toggles between paused and running with this command
+			game::command::execute("pause");
+			unpaused_by_us = running;
+		}
+		ImGui::EndDisabled();
+
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+		{
+			ImGui::PushTextWrapPos(::overlay::style::scaled(420.0f));
+			ImGui::SetTooltip("%s", allowed
+				? "Unpauses the game while this menu is open, so you can see lighting and effects move while you edit.\n\n"
+				  "Careful: in a solo game, zombies can still hurt you while you are in the menu. "
+				  "The game pauses again if you leave this tab. Close the menu or turn this off before you play."
+				: "Only available in a solo game, not in the main menu or co-op.");
+			ImGui::PopTextWrapPos();
+		}
+
+		if (running)
+		{
+			ImGui::TextColored(ImVec4(1.0f, 0.82f, 0.3f, 1.0f), "The game is running. Zombies can still attack you.");
+		}
+	}
+
+	void run_switch_tick(const bool menu_open, const bool on_graphics_tab)
+	{
+		if (!unpaused_by_us)
+		{
+			return;
+		}
+
+		// the game was paused some other way
+		if (game::is_paused() || !can_run_unpaused())
+		{
+			unpaused_by_us = false;
+			return;
+		}
+
+		// the menu was closed: the player is going back to the game
+		if (!menu_open)
+		{
+			unpaused_by_us = false;
+			return;
+		}
+
+		// still in the menu but on another tab: pause again, the menu does not let you move
+		if (!on_graphics_tab)
+		{
+			game::command::execute("pause");
+			unpaused_by_us = false;
+		}
+	}
+}
