@@ -57,6 +57,7 @@ A full changelog can be found [here](CHANGELOG.md).
 - Ability to toggle all of Plutonium's native trackers.
 - Remaining box hits (will not be accurate on pre-patch).
 - Toggle for end of round SPH display.
+- Toggle for a zombie count at the start of each round. Rounds with a full horde (24) or more show hordes instead.
 
 ### Demos
 - Contains an introduction to demo recording in Zombies.
