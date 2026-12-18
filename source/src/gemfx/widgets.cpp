@@ -479,8 +479,17 @@ namespace settings
 {
 	namespace
 	{
-		// true only while the game was unpaused by the switch below
-		bool unpaused_by_us = false;
+		// The pause command only takes effect on a later frame, so the switch goes through
+		// waiting (asked to unpause, not running yet) before running (confirmed unpaused).
+		enum class run_state
+		{
+			idle,
+			waiting,
+			running,
+		};
+
+		run_state state = run_state::idle;
+		std::uint64_t waiting_since = 0;
 
 		bool can_run_unpaused()
 		{
@@ -500,7 +509,10 @@ namespace settings
 		{
 			// the game toggles between paused and running with this command
 			game::command::execute("pause");
-			unpaused_by_us = running;
+
+			// running is the new value of the box: true means we just asked the game to unpause
+			state = running ? run_state::waiting : run_state::idle;
+			waiting_since = GetTickCount64();
 		}
 		ImGui::EndDisabled();
 
@@ -523,22 +535,43 @@ namespace settings
 
 	void run_switch_tick(const bool menu_open, const bool on_graphics_tab)
 	{
-		if (!unpaused_by_us)
+		if (state == run_state::idle)
 		{
 			return;
 		}
 
-		// the game was paused some other way
-		if (game::is_paused() || !can_run_unpaused())
+		if (!can_run_unpaused())
 		{
-			unpaused_by_us = false;
+			state = run_state::idle;
+			return;
+		}
+
+		if (state == run_state::waiting)
+		{
+			if (!game::is_paused())
+			{
+				state = run_state::running;
+			}
+			else if (GetTickCount64() - waiting_since > 2000)
+			{
+				// the game never unpaused, so there is nothing to undo
+				state = run_state::idle;
+			}
+
+			return;
+		}
+
+		// running: the game was paused some other way
+		if (game::is_paused())
+		{
+			state = run_state::idle;
 			return;
 		}
 
 		// the menu was closed: the player is going back to the game
 		if (!menu_open)
 		{
-			unpaused_by_us = false;
+			state = run_state::idle;
 			return;
 		}
 
@@ -546,7 +579,7 @@ namespace settings
 		if (!on_graphics_tab)
 		{
 			game::command::execute("pause");
-			unpaused_by_us = false;
+			state = run_state::idle;
 		}
 	}
 }
