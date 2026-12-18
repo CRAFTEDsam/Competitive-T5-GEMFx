@@ -7,6 +7,7 @@ A plugin for Plutonium T5 with the purpose of providing quality of life features
 3. Navigate to the `%LocalAppData%/Plutonium-oldstable` folder, create a folder called `plugins` there.
 4. Put `ct5.dll` in the newly created plugins folder.
 5. To open the plugin's menu, press `F9` or type `ct5` in the in-game console and press Enter.
+6. Optional: for the Graphics tab, also download `ct5-GemFX-Installer.zip` from the Releases page, extract it and run `Install-GemFX.bat`.
 
 A full changelog can be found [here](CHANGELOG.md).
 
@@ -99,6 +100,8 @@ Live editing for a GemFX install, no separate configurator needed. GemFX itself 
 - Save and load presets.
 - Button to reset every GemFX setting. **Reset Tab Settings** does not touch GemFX.
 - Options for how and when changes are applied.
+- Button to move GemFX's own toggle key from F9 to F24, so it does not open this menu. Restart the game afterwards.
+- Toggle to turn GemFX off completely without uninstalling it. Restart the game afterwards.
 
 ### Timers
 All timers in the plugin are highly customizable, and are inside of the game as well.
