@@ -165,6 +165,7 @@ namespace components::trackers
 
 			pl_drawHitsRemaining = game::funcs::Dvar_RegisterBool("pl_drawHitsRemaining", false, game::structs::DVAR_ARCHIVE, "");
 			game::funcs::Dvar_RegisterBool("pl_showRoundSph", false, game::structs::DVAR_ARCHIVE, "");
+			game::funcs::Dvar_RegisterBool("pl_showRoundZombies", false, game::structs::DVAR_ARCHIVE, "");
 		#ifdef ILLEGAL_TRACKERS
 			pl_dropsGrabbed = game::funcs::Dvar_RegisterBool("pl_dropsGrabbed", false, game::structs::DVAR_ARCHIVE, "");
 			pl_drawClaymores = game::funcs::Dvar_RegisterBool("pl_drawClaymores", false, game::structs::DVAR_ARCHIVE, "");
@@ -401,6 +402,17 @@ namespace components::trackers
 						"pl_showRoundSph"
 					);
 					settings::register_setting(round_sph, trackers);
+				}
+
+				{
+					static auto* round_zombies = new settings::Toggle(
+						"Round Zombie Count",
+						"Show how many zombies are in the round at the start of each normal round. "
+						"Once a round has a full horde of 24 or more, it is shown as hordes instead. "
+						"Only the host controls this message.",
+						"pl_showRoundZombies"
+					);
+					settings::register_setting(round_zombies, trackers);
 				}
 			}
 
