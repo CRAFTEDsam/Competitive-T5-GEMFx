@@ -151,4 +151,21 @@ namespace settings
 	private:
 		bool confirm_ = false;
 	};
+
+	// one switch for a whole group of effects (all GemFX shaders, or all SweetFX)
+	class GemfxGroupSwitch final : public Setting
+	{
+	public:
+		GemfxGroupSwitch(const std::string name, const std::string description, const gemfx::group group)
+			: Setting(name, description, ""), group_(group)
+		{
+			this->has_dvar_ = false;
+		}
+
+		void draw_ui_component() override;
+		void reset() override {}
+
+	private:
+		gemfx::group group_;
+	};
 }

@@ -5,6 +5,7 @@
 
 #include "components/overlay.hpp"
 #include "gemfx.hpp"
+#include "table.hpp"
 
 namespace fs = std::filesystem;
 using clock_type = std::chrono::steady_clock;
@@ -488,9 +489,114 @@ namespace gemfx
 		const auto keep_toggle = lines[L_KEY_TOGGLE];
 		lines = session_start;
 		lines[L_KEY_TOGGLE] = keep_toggle;
+		clear_group_state();
 		tex_dirty = true;
 		mark_dirty();
 		set_status("Reverted to the values from when the game started.");
+	}
+
+	// ---------------------------------------------------------------------- effect groups
+	namespace
+	{
+		constexpr int GROUP_OFF_FLAG = 1 << 30;
+
+		const char* group_dvar(const group g)
+		{
+			return g == group::gem ? "pl_gemGemOff" : "pl_gemSweetOff";
+		}
+
+		const char* group_tab(const group g)
+		{
+			return g == group::gem ? "GEM Shaders" : "SweetFX";
+		}
+
+		// the bit that stands for one effect's enable line in the saved mask
+		int group_bit(const group g, const int line)
+		{
+			return g == group::gem ? line - 1 : line - 60;
+		}
+
+		template <typename F>
+		void for_each_enable_line(const group g, F&& f)
+		{
+			for (int i = 0; i < section_count; i++)
+			{
+				const auto& d = sections[i];
+				if (std::strcmp(d.tab, group_tab(g)) == 0 && d.enable_line >= 0)
+				{
+					const auto bit = group_bit(g, d.enable_line);
+					if (bit >= 0 && bit < 30)
+					{
+						f(d.enable_line, bit);
+					}
+				}
+			}
+		}
+	}
+
+	bool group_on(const group g)
+	{
+		const auto saved = game::get_dvar_int(group_dvar(g));
+		if ((saved & GROUP_OFF_FLAG) == 0)
+		{
+			return true;
+		}
+
+		// the file was changed some other way (a preset, GemFX's own configurator):
+		// if anything in the group is on again, the group is on
+		auto any_on = false;
+		for_each_enable_line(g, [&](const int line, int)
+		{
+			any_on = any_on || get(line) != 0;
+		});
+
+		if (any_on)
+		{
+			game::funcs::Dvar_SetIntByName(group_dvar(g), 0);
+			return true;
+		}
+
+		return false;
+	}
+
+	void set_group_on(const group g, const bool on)
+	{
+		if (!is_ready || on == group_on(g))
+		{
+			return;
+		}
+
+		if (on)
+		{
+			const auto saved = game::get_dvar_int(group_dvar(g));
+			for_each_enable_line(g, [&](const int line, const int bit)
+			{
+				set(line, (saved >> bit) & 1);
+			});
+
+			game::funcs::Dvar_SetIntByName(group_dvar(g), 0);
+		}
+		else
+		{
+			auto mask = 0;
+			for_each_enable_line(g, [&](const int line, const int bit)
+			{
+				if (get(line) != 0)
+				{
+					mask |= 1 << bit;
+				}
+
+				set(line, 0);
+			});
+
+			game::funcs::Dvar_SetIntByName(group_dvar(g), GROUP_OFF_FLAG | mask);
+		}
+	}
+
+	void clear_group_state()
+	{
+		game::funcs::Dvar_SetIntByName(group_dvar(group::gem), 0);
+		game::funcs::Dvar_SetIntByName(group_dvar(group::sweet), 0);
 	}
 
 	// ---------------------------------------------------------------------- hotkeys
@@ -605,6 +711,7 @@ namespace gemfx
 		}
 
 		lines = loaded;
+		clear_group_state();
 		tex_dirty = true;
 		mark_dirty();
 		set_status("Loaded preset \"" + name + "\".");

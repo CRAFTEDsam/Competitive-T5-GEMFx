@@ -49,6 +49,18 @@ namespace gemfx
 	void revert_to_session_start();
 
 	// hotkeys
+	// Switch a whole group of effects off and on without losing which ones were on.
+	// The state is kept in an archived dvar, so it survives restarts.
+	enum class group
+	{
+		gem,		// the "GEM Shaders" tab
+		sweet,		// the "SweetFX" tab
+	};
+
+	bool group_on(group g);
+	void set_group_on(group g, bool on);
+	void clear_group_state();	// forget what was switched off, used after a preset or reset
+
 	bool effects_on();
 	bool can_toggle_effects();	// false when the toggle key is F9 (it would also open this menu) or GemFX is not loaded
 	void set_effects_on(bool on);

@@ -138,13 +138,18 @@ namespace settings
 
 		const auto has_body = d.slider_count > 0 || d.toggle_count > 0;
 
+		const auto group_switched_off = (std::strcmp(d.tab, "GEM Shaders") == 0 && !gemfx::group_on(gemfx::group::gem))
+			|| (std::strcmp(d.tab, "SweetFX") == 0 && !gemfx::group_on(gemfx::group::sweet));
+
 		auto draw_enable = [&](const char* label)
 		{
 			auto on = gemfx::get(d.enable_line) != 0;
+			ImGui::BeginDisabled(group_switched_off);
 			if (ImGui::Checkbox(label, &on))
 			{
 				gemfx::set(d.enable_line, on ? 1 : 0);
 			}
+			ImGui::EndDisabled();
 		};
 
 		if (d.enable_line >= 0 && !has_body)
@@ -406,6 +411,8 @@ namespace settings
 			gemfx::set(gemfx::L_DIRT_OVERLAY, 115);
 			gemfx::set(gemfx::L_DIRT_INDEX, 1);
 
+			gemfx::clear_group_state();
+
 			// hotkeys, compatibility mode and the injection method are left alone on purpose
 		}
 	}
@@ -447,6 +454,23 @@ namespace settings
 		if (ImGui::Button("Cancel", ImVec2(scaled(120), scaled(26))))
 		{
 			this->confirm_ = false;
+		}
+	}
+}
+
+namespace settings
+{
+	void GemfxGroupSwitch::draw_ui_component()
+	{
+		if (!gemfx::ready())
+		{
+			return;
+		}
+
+		auto on = gemfx::group_on(this->group_);
+		if (ImGui::Checkbox(this->get_name().c_str(), &on))
+		{
+			gemfx::set_group_on(this->group_, on);
 		}
 	}
 }

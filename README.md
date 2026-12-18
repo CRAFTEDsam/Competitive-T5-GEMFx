@@ -95,6 +95,7 @@ The following colors can be changed in the **Game UI** section:
 Live editing for a GemFX install, no separate configurator needed. GemFX itself has to be in the game folder, ct5 only edits its settings. The **ct5-GemFX-Installer** download on the releases page installs it for you (run `Install-GemFX.bat`) and `Uninstall-GemFX.bat` removes it again.
 - Toggle for GemFX effects, to compare with and without.
 - Base shader and anti-aliasing options.
+- Separate switches to turn all GemFX shaders or all SweetFX effects off and on, independently of each other. Your individual choices are remembered when you switch back on.
 - Sliders and switches for the look, GemFX shaders, SweetFX and dirt lens. Right-click a slider to reset it.
 - Hover over any effect or option for what it does and a rough FPS impact: Low, Medium, High or Extreme.
 - Save and load presets.

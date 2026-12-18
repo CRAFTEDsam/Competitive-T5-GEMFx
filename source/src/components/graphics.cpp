@@ -17,6 +17,8 @@ namespace components::graphics
 			game::funcs::Dvar_RegisterBool("pl_gemReloadKey", true, flags, "");
 			game::funcs::Dvar_RegisterInt("pl_gemDelay", 250, 0, 2000, flags, "");
 			game::funcs::Dvar_RegisterString("pl_gemFolder", "", flags, "");
+			game::funcs::Dvar_RegisterInt("pl_gemGemOff", 0, 0, 0x7FFFFFFF, flags, "");
+			game::funcs::Dvar_RegisterInt("pl_gemSweetOff", 0, 0, 0x7FFFFFFF, flags, "");
 		}
 
 		void add_sections(settings::Category* category, const char* tab)
@@ -105,9 +107,19 @@ namespace components::graphics
 			add_sections(graphics, "Look");
 
 			settings::register_setting(new settings::Separator("GemFX Shaders"), graphics);
+			settings::register_setting(new settings::GemfxGroupSwitch(
+				"GemFX Shaders On",
+				"Turns every GemFX shader below off and on in one go, without touching SweetFX. "
+				"Your individual choices are remembered, so switching back on restores exactly the effects that were on.",
+				gemfx::group::gem), graphics);
 			add_sections(graphics, "GEM Shaders");
 
 			settings::register_setting(new settings::Separator("SweetFX"), graphics);
+			settings::register_setting(new settings::GemfxGroupSwitch(
+				"SweetFX On",
+				"Turns every SweetFX effect below off and on in one go, without touching the GemFX shaders. "
+				"Your individual choices are remembered, so switching back on restores exactly the effects that were on.",
+				gemfx::group::sweet), graphics);
 			add_sections(graphics, "SweetFX");
 
 			settings::register_setting(new settings::Separator("Dirt Lens"), graphics);
