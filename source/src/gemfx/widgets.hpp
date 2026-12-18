@@ -185,4 +185,17 @@ namespace settings
 	// Puts the game back on pause if the player leaves the Graphics tab while it is running.
 	// on_graphics_tab: the ct5 menu is open on the Graphics tab right now.
 	void run_switch_tick(bool menu_open, bool on_graphics_tab);
+
+	// which key switches GemFX's Blur effect on and off
+	class GemfxBlurKey final : public Setting
+	{
+	public:
+		GemfxBlurKey() : Setting("Blur Toggle Key", "", "")
+		{
+			this->has_dvar_ = false;
+		}
+
+		void draw_ui_component() override;
+		void reset() override {}
+	};
 }

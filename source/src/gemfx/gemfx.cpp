@@ -487,8 +487,10 @@ namespace gemfx
 
 		// keep a moved toggle key, otherwise reverting would put the F9 clash back
 		const auto keep_toggle = lines[L_KEY_TOGGLE];
+		const auto keep_blur = lines[L_KEY_BLUR];
 		lines = session_start;
 		lines[L_KEY_TOGGLE] = keep_toggle;
+		lines[L_KEY_BLUR] = keep_blur;
 		clear_group_state();
 		tex_dirty = true;
 		mark_dirty();
@@ -705,7 +707,7 @@ namespace gemfx
 		normalise(loaded);
 
 		// a preset must not replace this machine's own hotkeys or hook settings
-		for (const int keep : { 78, 79, 80, 81, 82, 196 })
+		for (const int keep : { 52, 78, 79, 80, 81, 82, 196 })
 		{
 			loaded[keep] = lines[keep];
 		}

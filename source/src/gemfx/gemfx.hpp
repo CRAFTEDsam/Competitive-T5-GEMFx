@@ -19,6 +19,7 @@ namespace gemfx
 		L_BASE_MODE = 0,		// 0 = none, 1 = Realistic, 2 = TrueColor
 		L_DIRT_ENABLE = 8,
 		L_AA_MODE = 15,			// 0 = off, 1 = FXAA x1, 2 = FXAA x2
+		L_KEY_BLUR = 52,		// virtual-key code that toggles GemFX's Blur effect (72 = H, 75 = K)
 		L_KEY_TOGGLE = 78,		// virtual-key code that toggles GemFX
 		L_KEY_RELOAD = 79,		// virtual-key code that reloads shaders (19 = Pause)
 		L_ALT_INJECT = 82,		// alternative injection method (for use with ReShade and similar)

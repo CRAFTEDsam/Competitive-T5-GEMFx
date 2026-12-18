@@ -88,6 +88,7 @@ namespace components::graphics
 				ImVec4(0.7f, 0.7f, 0.7f, 1.0f)), graphics);
 			settings::register_setting(new settings::GemfxStatus(), graphics);
 			settings::register_setting(new settings::GemfxKeyNotice(), graphics);
+			settings::register_setting(new settings::GemfxBlurKey(), graphics);
 
 			settings::register_setting(new settings::Separator("Live Apply"), graphics);
 

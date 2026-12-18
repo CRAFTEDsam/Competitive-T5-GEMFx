@@ -583,3 +583,64 @@ namespace settings
 		}
 	}
 }
+
+namespace settings
+{
+	void GemfxBlurKey::draw_ui_component()
+	{
+		if (!gemfx::ready())
+		{
+			return;
+		}
+
+		struct key_choice
+		{
+			const char* label;
+			int code;
+		};
+
+		// 135 is F24, a key no keyboard has, so it switches the shortcut off
+		static constexpr key_choice choices[] = {
+			{ "Off", 135 },
+			{ "H", 72 },
+			{ "K", 75 },
+			{ "B", 66 },
+			{ "F11", 122 },
+		};
+
+		const auto current = gemfx::get(gemfx::L_KEY_BLUR);
+		auto preview = std::string("Key code ") + std::to_string(current);
+		for (const auto& c : choices)
+		{
+			if (c.code == current)
+			{
+				preview = c.label;
+			}
+		}
+
+		ImGui::TextUnformatted(this->get_name().c_str());
+		ImGui::PushItemWidth(::overlay::style::scaled(COMPONENT_WIDTH));
+		if (ImGui::BeginCombo("##_gemfx_blurkey", preview.c_str()))
+		{
+			for (const auto& c : choices)
+			{
+				if (ImGui::Selectable(c.label, c.code == current))
+				{
+					gemfx::set(gemfx::L_KEY_BLUR, c.code);
+				}
+			}
+
+			ImGui::EndCombo();
+		}
+		ImGui::PopItemWidth();
+
+		if (ImGui::IsItemHovered())
+		{
+			ImGui::PushTextWrapPos(::overlay::style::scaled(420.0f));
+			ImGui::SetTooltip("%s", "GemFX can switch its Blur effect on and off with a key while you play. "
+				"The Bahngos preset uses H, GemFX's own default is K. Choose Off if you press it by accident. "
+				"Restart the game if it does not change right away.");
+			ImGui::PopTextWrapPos();
+		}
+	}
+}
